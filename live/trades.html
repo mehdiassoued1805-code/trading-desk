@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trades · why they won and lost</title>
+<style>
+:root { --bg: #000; --ink: #e8eef7; --ink-2: #a9b6c9; --ink-3: #6f7c93; --edge: rgba(140, 200, 230, .18); --up: #3ddc97; --down: #ff6b6b; --accent: #46e1e1; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/1.45 Inter, system-ui, sans-serif; padding: 16px 20px 40px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+h1 { font-size: 18px; margin: 0 8px 0 0; } h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 22px 0 8px; }
+.muted { color: var(--ink-3); } select, button { background: #0b1420; color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 5px 10px; font: inherit; }
+button:hover, select:hover { border-color: var(--accent); } button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.card { border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; background: rgba(10, 20, 34, .6); }
+.card b { display: block; margin-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; color: var(--ink-3); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--edge); position: sticky; top: 0; background: #000; }
+td { padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, .05); vertical-align: top; }
+td.n { white-space: nowrap; font-variant-numeric: tabular-nums; } .up { color: var(--up); } .down { color: var(--down); }
+.wrap { max-height: 60vh; overflow: auto; border: 1px solid var(--edge); border-radius: 10px; }
+</style>
+<script src="/space.js"></script>
+<script>addEventListener("DOMContentLoaded", () => Space.start(document.getElementById("sky")));</script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true" style="position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1"></canvas>
+<header>
+  <h1>Trades</h1>
+  <span class="muted" id="at">loading…</span>
+  <label>Bot <select id="bot"><option value="">all bots</option></select></label>
+  <button id="again" type="button">Review again now</button>
+</header>
+<p class="muted">Every trade of the MetaTrader robots and the Copy Bot. <b>Why it entered</b>: the bot's rule and the market then (hourly trend, where price stood in its 100-hour range). <b>Why it won or lost</b>: what price did while it was open, and after a stop. The agents and every AI call read the same journal. Rebuilt every hour.</p>
+<h2>Why they win and lose</h2>
+<div class="cards" id="cards"></div>
+<h2 id="h-open">Open now</h2><div class="wrap"><table id="open"></table></div>
+<h2 id="h-win">Winners</h2><div class="wrap"><table id="win"></table></div>
+<h2 id="h-loss">Losers and stops</h2><div class="wrap"><table id="loss"></table></div>
+<script>
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const when = s => (s ? new Date(s * 1000).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "open");
+const res = t => (t.r != null ? `${t.r > 0 ? "+" : ""}${t.r}R` : t.pct != null ? `${t.pct > 0 ? "+" : ""}${t.pct}%` : "") + (t.money != null ? ` · $${t.money}` : "");
+let J = null;
+function table(id, rows, title) {
+  const tb = $(id); tb.replaceChildren();
+  const h = tb.insertRow(); for (const c of ["Opened", "Closed", "Bot", "Trade", "Result", "Why it entered", title]) h.append(el("th", null, c));
+  for (const t of rows.slice(0, 200)) {
+    const r = tb.insertRow();
+    for (const [v, c] of [[when(t.t), "n"], [when(t.out), "n"], [t.botName], [`${t.sym} ${t.side > 0 ? "long" : "short"}`, "n"], [res(t), `n ${(t.r ?? t.pct ?? t.money ?? 0) >= 0 ? "up" : "down"}`], [t.entry], [t.why]]) r.append(el("td", c, v));
+  }
+  if (rows.length > 200) { const r = tb.insertRow(), c = el("td", "muted", `… and ${rows.length - 200} older (the vault note Trade Journal and the agents have them all)`); c.colSpan = 7; r.append(c); }
+}
+function draw() {
+  const b = $("bot").value, T = J.trades.filter(t => !b || t.bot === b);
+  $("cards").replaceChildren(...Object.entries(J.summary).filter(([k]) => !b || k === b).map(([, s]) => { const d = el("div", "card"); d.append(el("b", null, s.name), el("span", null, s.line)); return d; }));
+  const open = T.filter(t => t.kind === "open"), win = T.filter(t => t.kind === "win"), loss = T.filter(t => t.kind === "loss" || t.kind === "scratch");
+  $("h-open").textContent = `Open now (${open.length})`; $("h-win").textContent = `Winners (${win.length})`; $("h-loss").textContent = `Losers and stops (${loss.length})`;
+  table("open", open, "How it is going"); table("win", win, "Why it won"); table("loss", loss, "Why it lost");
+}
+async function load() {
+  try { J = await (await fetch("/journal.json", { cache: "no-store" })).json(); } catch { $("at").textContent = "the desk is not answering"; return; }
+  if (!J.trades) { $("at").textContent = "no journal yet: the first review builds it"; return; }
+  $("at").textContent = `updated ${new Date(J.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · ${J.trades.length} trades`;
+  const sel = $("bot"), keep = sel.value;
+  sel.replaceChildren(el("option", null, "all bots"), ...Object.entries(J.summary).map(([k, s]) => { const o = el("option", null, s.name); o.value = k; return o; })); sel.firstChild.value = ""; sel.value = keep;
+  draw();
+}
+$("bot").onchange = draw;
+$("again").onclick = async () => { const r = await (await fetch("/terminal/review", { method: "POST" })).json().catch(() => ({})); $("at").textContent = r.started ? "reviewing… the page refreshes in a minute" : r.reason || "could not start"; if (r.started) setTimeout(load, 60000); };
+load(); setInterval(load, 300000);
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* The "Quant" look for every desk page (the user's video, Dec 5), the same as the Desk Terminal's default.
+   space.js loads this and sets data-theme="quant" unless the Terminal's Lighting > Style is "space".
+   Charcoal under a soft light, flat hairline panels, condensed capitals for titles and labels, heavy numbers,
+   amber for the moment, mint up, red down. Every rule is scoped, so the space look is untouched. */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root[data-theme="quant"] {
+  --bg: #0c0d0f; --panel: rgba(19,20,23,.92); --raise: #1b1d21; --line: rgba(255,255,255,.08); --edge: rgba(255,255,255,.08);
+  --fg: #ecebe6; --ink: #ecebe6; --muted: #9c9ea3; --ink-2: #9c9ea3; --faint: #5f6268; --ink-3: #5f6268;
+  --accent: #e9a23b; --gold: #e9a23b; --warn: #e9a23b; --up: #4fd1a0; --down: #e5555f; --violet: #a99be0;
+  --cond: "Barlow Condensed", "Arial Narrow", sans-serif; --serif: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+[data-theme="quant"], [data-theme="quant"] html { background: radial-gradient(90% 70% at 50% 30%, #1a1c1f, #0c0d0f 70%) fixed #0c0d0f !important; }
+/* body stays clear so the page's background canvas (space.js: dim sphere, amber motes) shows under the content */
+[data-theme="quant"] body { background: transparent !important; }
+
+/* titles: condensed capitals instead of the italic serif */
+[data-theme="quant"] h1, [data-theme="quant"] .brand { font: 700 34px/1.05 var(--cond) !important; letter-spacing: .05em; text-transform: uppercase; font-style: normal !important; color: var(--fg); }
+[data-theme="quant"] h2, [data-theme="quant"] .card h2 { font: 700 17px/1.2 var(--cond) !important; letter-spacing: .14em; text-transform: uppercase; font-style: normal !important; color: var(--fg) !important; }
+/* a small glowing amber dot before each section title, like "● DESK BRAIN" */
+[data-theme="quant"] h2::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 10px 0 1px; border-radius: 50%; background: #e9a23b; box-shadow: 0 0 9px #e9a23b; vertical-align: .18em; }
+[data-theme="quant"] h3 { font-family: var(--cond); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+[data-theme="quant"] h1 b { color: var(--accent); }
+[data-theme="quant"] .brand small, [data-theme="quant"] th, [data-theme="quant"] .badge, [data-theme="quant"] .pill, [data-theme="quant"] label > span:first-child { font-family: var(--cond) !important; letter-spacing: .14em; text-transform: uppercase; }
+[data-theme="quant"] .brand small { color: var(--accent) !important; font-weight: 600; }
+
+/* panels: flat, hairline, square-ish */
+[data-theme="quant"] .glass, [data-theme="quant"] .panel, [data-theme="quant"] .card, [data-theme="quant"] .bubble, [data-theme="quant"] .fut-wrap {
+  background: rgba(19,20,23,.84) !important; transition: border-color .3s, box-shadow .3s; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 4px !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+[data-theme="quant"] .glass:hover, [data-theme="quant"] .panel:hover, [data-theme="quant"] .card:hover { border-color: rgba(233,162,59,.28) !important; box-shadow: 0 0 24px rgba(233,162,59,.06) !important; }
+[data-theme="quant"] a.app:hover, [data-theme="quant"] a.app:focus-visible, [data-theme="quant"] button.tile:hover, [data-theme="quant"] button.tile.on { border-color: var(--accent) !important; box-shadow: none !important; }
+
+/* text that the sky pages coloured by hand */
+[data-theme="quant"] .sub, [data-theme="quant"] .muted, [data-theme="quant"] .foot, [data-theme="quant"] .hint, [data-theme="quant"] .count, [data-theme="quant"] .sess,
+[data-theme="quant"] .sessions, [data-theme="quant"] .tile .name, [data-theme="quant"] .tile .meta, [data-theme="quant"] .tile span, [data-theme="quant"] .tile small,
+[data-theme="quant"] a.back, [data-theme="quant"] a.app span.t, [data-theme="quant"] .card p, [data-theme="quant"] .card small, [data-theme="quant"] .card ul, [data-theme="quant"] .lede { color: var(--muted) !important; }
+[data-theme="quant"] .count b, [data-theme="quant"] .card li a, [data-theme="quant"] nav a { color: var(--fg) !important; }
+[data-theme="quant"] .up { color: var(--up) !important; } [data-theme="quant"] .down { color: var(--down) !important; }
+[data-theme="quant"] .dot.on { background: var(--accent) !important; box-shadow: 0 0 9px var(--accent) !important; } [data-theme="quant"] .dot.off { background: var(--down) !important; }
+[data-theme="quant"] a { color: var(--accent); }
+
+/* numbers: heavy */
+[data-theme="quant"] .tile .val, [data-theme="quant"] .tile b, [data-theme="quant"] .stat b, [data-theme="quant"] .big { font-family: Inter, sans-serif !important; font-weight: 800 !important; letter-spacing: -.02em; }
+
+/* controls: square, condensed capitals */
+[data-theme="quant"] .chip, [data-theme="quant"] .btn, [data-theme="quant"] .pick button, [data-theme="quant"] .viewnav button, [data-theme="quant"] .viewnav a.guide-tab, [data-theme="quant"] .quick {
+  font-family: var(--cond) !important; font-weight: 600 !important; letter-spacing: .1em; text-transform: uppercase; border-radius: 3px !important; }
+[data-theme="quant"] .chip, [data-theme="quant"] .btn, [data-theme="quant"] .pick button { font-size: 13px !important; }
+[data-theme="quant"] .chip[aria-pressed="true"], [data-theme="quant"] .pick button.on { color: var(--accent) !important; border-color: var(--accent) !important; background: rgba(233,162,59,.12) !important; }
+[data-theme="quant"] .btn.primary { background: var(--accent) !important; color: #141414 !important; border-color: var(--accent) !important; }
+[data-theme="quant"] .quick, [data-theme="quant"] .side a:hover, [data-theme="quant"] .side a.on { background: rgba(233,162,59,.1) !important; border-color: rgba(233,162,59,.35); }
+[data-theme="quant"] .side a.on { border-left-color: var(--accent) !important; }
+[data-theme="quant"] select, [data-theme="quant"] input { border-radius: 3px; }
+
+/* the Agents team page: its left menu in condensed capitals, square markers */
+[data-theme="quant"] nav a { font: 600 17px var(--cond) !important; letter-spacing: .1em; text-transform: uppercase; }
+[data-theme="quant"] nav i { border-radius: 2px !important; border-color: var(--accent) !important; color: var(--accent); }

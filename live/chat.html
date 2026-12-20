@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk to AIs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+/* Talk with the desk's AI models (scripts/lib/chat.js): one, or all at once. Type or speak; replies can be read aloud.
+   Talk only: nothing here trades. The conversation is kept in this browser (localStorage), not on the server. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; scrollbar-color: #2a2c30 transparent; background: #0c0d0f; color: #ecebe6; font: 14px/1.5 Inter, system-ui, sans-serif; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wrap { display: grid; grid-template-columns: 260px 1fr; gap: 18px; height: 100%; padding: 20px 24px; }
+aside { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+h1 { margin: 0; }
+.lede { margin: 0; font-size: 12.5px; }
+.ais { display: grid; gap: 8px; overflow-y: auto; padding-right: 4px; }
+.ai { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 4px; border: 1px solid rgba(255,255,255,.09); background: rgba(19,20,23,.84); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ai:hover { border-color: rgba(233,162,59,.35); } .ai[aria-pressed="true"] { border-color: #e9a23b; background: rgba(233,162,59,.08); }
+.ai i { width: 7px; height: 7px; border-radius: 50%; background: #e9a23b; box-shadow: 0 0 8px #e9a23b; }
+.ai b { display: block; font-weight: 600; font-size: 13px; } .ai small { display: block; color: #9c9ea3; font-size: 11px; word-break: break-all; }
+.ai em { font-style: normal; font-size: 10.5px; color: #5f6268; font-variant-numeric: tabular-nums; }
+.opts { display: grid; gap: 7px; font-size: 12.5px; color: #9c9ea3; } .opts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+main { min-width: 0; display: flex; flex-direction: column; min-height: 0; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; background: rgba(19,20,23,.7); }
+.log { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 78%; padding: 10px 13px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; }
+.msg.you { align-self: flex-end; background: rgba(233,162,59,.12); border: 1px solid rgba(233,162,59,.3); }
+.msg.bot { align-self: flex-start; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); }
+.msg.err { border-color: rgba(229,85,95,.45); color: #e5a0a5; }
+.who { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font: 600 11px "Barlow Condensed", Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #e9a23b; }
+.who::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px currentColor; }
+.who span { color: #5f6268; letter-spacing: .04em; text-transform: none; font: 400 10.5px Inter, sans-serif; }
+.who button { margin-left: auto; background: none; border: 0; color: #9c9ea3; cursor: pointer; font-size: 13px; padding: 0 2px; }
+.thinking { color: #9c9ea3; font-style: italic; }
+.msg.bot .md { white-space: normal; } .md p { margin: 0 0 8px; } .md p:last-child { margin: 0; } .md ul { margin: 4px 0 8px; padding-left: 20px; }
+.md h4 { margin: 10px 0 4px; font: 700 14px "Barlow Condensed", Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #e9a23b; }
+.md table { border-collapse: collapse; margin: 6px 0 10px; font-size: 12.5px; } .md td, .md th { border: 1px solid rgba(255,255,255,.1); padding: 4px 8px; text-align: left; vertical-align: top; }
+.src { margin-top: 8px; font-size: 11.5px; color: #9c9ea3; } .src summary { cursor: pointer; color: #5f6268; } .src summary:hover { color: #e9a23b; }
+.src ul { margin: 4px 0 0; padding-left: 16px; } .src a { color: #e9a23b; text-decoration: none; } .src a:hover { text-decoration: underline; }
+.md th { color: #9c9ea3; font-weight: 600; } .md code { background: rgba(255,255,255,.07); padding: 0 4px; border-radius: 3px; }
+.empty { margin: auto; text-align: center; color: #9c9ea3; max-width: 420px; }
+.empty b { display: block; font: 800 44px/1 Inter, sans-serif; color: #ecebe6; letter-spacing: -.03em; margin-bottom: 8px; }
+form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+textarea { flex: 1; min-width: 0; resize: none; height: 46px; max-height: 160px; padding: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.12); background: #111215; color: #ecebe6; font: inherit; }
+textarea:focus { outline: none; border-color: #e9a23b; }
+form button { min-width: 46px; padding: 0 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.14); background: #16171a; color: #ecebe6; font: 600 13px "Barlow Condensed", Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+form button.send { background: #e9a23b; border-color: #e9a23b; color: #141414; }
+form button:disabled { opacity: .45; cursor: default; }
+#mic svg { width: 17px; height: 17px; display: block; margin: auto; }
+#mic.on { border-color: #e5555f; color: #e5555f; box-shadow: 0 0 12px rgba(229,85,95,.4); }
+.note { font-size: 11px; color: #5f6268; }
+@media (max-width: 760px) { .wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .ais { max-height: 150px; } .msg { max-width: 92%; } }
+</style>
+<script src="/space.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <aside>
+    <h1>Talk to AIs</h1>
+    <p class="lede">The free AI models the desk has keys for. They see the live desk and search your vault and the project for each question. Pick one, or ask them all.</p>
+    <div class="ais" id="ais" role="group" aria-label="AI models"><p class="note">Loading…</p></div>
+    <div class="opts">
+      <label><input type="checkbox" id="all"> Ask every provider at once</label>
+      <label><input type="checkbox" id="ctx" checked> Share the desk and the vault with them (trades, bots, notes, docs)</label>
+      <label><input type="checkbox" id="voice"> Read replies aloud</label>
+      <button type="button" id="clear" class="ai" style="grid-template-columns:1fr">Clear the conversation</button>
+      <span class="note">Talk only: they cannot trade. Each message uses one of that key's free daily calls.</span>
+    </div>
+  </aside>
+  <main>
+    <div class="log" id="log" aria-live="polite"></div>
+    <form id="f">
+      <button type="button" id="mic" title="Speak" aria-label="Speak your message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <textarea id="q" placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)" aria-label="Your message"></textarea>
+      <button class="send" id="send">Send</button>
+    </form>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id), KEY = "td.chat.v1";
+Space.start($("sky"));
+const S = Object.assign({ pick: null, all: false, ctx: true, voice: false, log: [] }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+S.log = (S.log || []).filter(m => !m.pending); // a reply still waiting when the page closed will not come
+let AIS = [], busy = false;
+const save = () => localStorage.setItem(KEY, JSON.stringify({ ...S, log: S.log.slice(-60) }));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const name = a => `${a.provider[0].toUpperCase() + a.provider.slice(1)}`;
+
+async function loadAis() {
+  try { AIS = (await (await fetch("/chat.json", { cache: "no-store" })).json()).ais || []; } catch { AIS = []; }
+  if (!AIS.find(a => a.id === S.pick)) S.pick = AIS[0]?.id || null;
+  const box = $("ais"); box.replaceChildren();
+  if (!AIS.length) box.append(el("p", "note", "No AI key is set up on the desk (LLM_PROVIDER and LLM_API_KEY in trading-desk/.env)."));
+  for (const a of AIS) {
+    const b = el("button", "ai"); b.type = "button"; b.setAttribute("aria-pressed", String(a.id === S.pick));
+    const t = el("span"); t.append(el("b", null, name(a)), el("small", null, a.model));
+    b.append(el("i"), t, el("em", null, `${a.calls}/${a.capCalls}`)); b.title = `${a.calls} of ${a.capCalls} free calls used today`;
+    b.onclick = () => { S.pick = a.id; S.all = false; $("all").checked = false; save(); loadAis(); };
+    box.append(b);
+  }
+}
+
+function render() {
+  const log = $("log"); log.replaceChildren();
+  if (!S.log.length) { const e = el("div", "empty"); e.append(el("b", null, String(AIS.length || "—")), `AI models ready. Ask about a bot, a trade, a strategy idea, or the desk's results.`); log.append(e); return; }
+  for (const m of S.log) {
+    const d = el("div", `msg ${m.role === "user" ? "you" : "bot"}${m.err ? " err" : ""}`);
+    if (m.role !== "user") {
+      const w = el("div", "who", m.who); if (m.model) w.append(el("span", null, `${m.model}${m.ms ? ` · ${(m.ms / 1000).toFixed(1)} s` : ""}`));
+      if (!m.err && !m.pending && "speechSynthesis" in window) { const s = el("button", null, "▶ listen"); s.title = "Read aloud"; s.setAttribute("aria-label", "Read this reply aloud"); s.onclick = () => speak(m.content); w.append(s); }
+      d.append(w);
+    }
+    if (m.pending) d.append(el("span", "thinking", "Thinking…"));
+    else if (m.role === "user" || m.err) d.append(document.createTextNode(m.content));
+    else {
+      const md = el("div", "md"); md.innerHTML = markdown(m.content); d.append(md);
+      // The vault notes, docs and memory this answer read; a vault note opens in Obsidian.
+      if (m.sources?.length) {
+        const box = el("details", "src"), ul = el("ul"); box.append(el("summary", null, `Read ${m.sources.length} note${m.sources.length === 1 ? "" : "s"} from the vault and the project`));
+        for (const s of m.sources) { const li = el("li");
+          if (s.note) { const a = el("a", null, s.title); a.href = `obsidian://open?vault=agents&file=${encodeURIComponent(s.note)}`; li.append(a); } else li.append(`${s.title} · ${s.source.split(":")[0]}`);
+          ul.append(li); }
+        box.append(ul); d.append(box);
+      }
+    }
+    log.append(d);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+// The models answer in Markdown: headings, bold, lists, tables and code, drawn from escaped text (no HTML from a model gets through).
+function markdown(src) {
+  const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>");
+  const out = [], lines = src.replace(/\r/g, "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*\|.*\|\s*$/.test(l)) { // a table: its rows until the first line that is not one
+      const rows = []; while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]); i--;
+      const cells = r => r.trim().slice(1, -1).split("|").map(c => c.trim()), body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push(`<table>${body.map((r, k) => `<tr>${cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("")}</tr>`).join("")}</table>`);
+    } else if (/^\s*[-*•]\s+/.test(l)) {
+      const items = []; while (i < lines.length && /^\s*[-*•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, "")); i--;
+      out.push(`<ul>${items.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`);
+    } else if (/^#{1,6}\s/.test(l)) out.push(`<h4>${inline(l.replace(/^#+\s*/, ""))}</h4>`);
+    else if (/^\s*(---+|\*\*\*+)\s*$/.test(l)) continue;
+    else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  return out.join("");
+}
+
+// The conversation one AI sees: your messages, and only its own earlier replies (not the other models').
+const thread = who => S.log.filter(m => !m.pending && !m.err && (m.role === "user" || m.id === who)).map(m => ({ role: m.role, content: m.content }));
+
+async function send(text) {
+  text = text.trim(); if (!text || busy || !AIS.length) return;
+  busy = true; $("send").disabled = true;
+  S.log.push({ role: "user", content: text });
+  // Ask all: the first model of each provider; each key keeps its own pace, so they answer side by side.
+  const targets = S.all ? AIS.filter((a, i) => AIS.findIndex(b => b.provider === a.provider) === i) : [AIS.find(a => a.id === S.pick) || AIS[0]];
+  const slots = targets.map(a => { const m = { role: "assistant", id: a.id, who: name(a), model: a.model, pending: true, content: "" }; S.log.push(m); return m; });
+  render(); save();
+  await Promise.all(targets.map(async (a, k) => {
+    const m = slots[k];
+    try {
+      const r = await (await fetch("/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: a.id, messages: thread(a.id), context: S.ctx }) })).json();
+      Object.assign(m, r.ok ? { content: r.text, model: r.model, ms: r.ms, sources: r.sources || [] } : { content: r.reason || "No answer.", err: true });
+    } catch (e) { Object.assign(m, { content: `The desk did not answer: ${e.message}`, err: true }); }
+    m.pending = false; render(); save();
+    if (S.voice && !m.err) speak(m.content);
+  }));
+  busy = false; $("send").disabled = false; loadAis();
+}
+
+// Voice: the browser's own speech (Web Speech API). Speech-to-text may use the browser maker's servers.
+function speak(text) { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(text.replace(/[*#`_>|]/g, "").slice(0, 3000)); speechSynthesis.speak(u); }
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if (!Rec) { $("mic").disabled = true; $("mic").title = "This browser has no speech input; type instead"; }
+$("mic").onclick = () => {
+  if (rec) { rec.stop(); return; }
+  rec = new Rec(); rec.lang = navigator.language || "en-US"; rec.interimResults = true;
+  const before = $("q").value;
+  rec.onresult = e => { $("q").value = (before ? before + " " : "") + [...e.results].map(r => r[0].transcript).join(""); };
+  rec.onerror = e => { $("q").placeholder = e.error === "not-allowed" ? "Microphone blocked: allow it for this page, or type." : `Speech input failed (${e.error}); type instead.`; };
+  rec.onend = () => { $("mic").classList.remove("on"); rec = null; const t = $("q").value; if (t.trim() && t !== before) { $("q").value = ""; send(t); } };
+  $("mic").classList.add("on"); rec.start();
+};
+
+$("f").onsubmit = e => { e.preventDefault(); const t = $("q").value; $("q").value = ""; send(t); };
+$("q").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("f").requestSubmit(); } };
+for (const k of ["all", "ctx", "voice"]) { $(k).checked = S[k]; $(k).onchange = () => { S[k] = $(k).checked; if (k === "voice" && !S.voice) speechSynthesis?.cancel(); save(); }; }
+$("clear").onclick = () => { S.log = []; speechSynthesis?.cancel(); save(); render(); };
+loadAis().then(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+{
+ "startEur": 50,
+ "equityEur": 49.88,
+ "startDate": "2026-11-03",
+ "plannedDays": 7,
+ "champion": "crabel_orb|own|long|day|trend",
+ "label": "Opening Range Breakout with stretch (Toby Crabel) · its own target · long only · 09:35-15:00 · only with the SPY trend",
+ "why": "No variant was positive on both periods; this is the train leader, shown with its losing test result.",
+ "backtest": {
+  "train": {
+   "signals": 262,
+   "wins": 119,
+   "win_rate": 45.42,
+   "avg_r": 0.09,
+   "total_r": 22.54,
+   "profit_factor": 1.18
+  },
+  "test": {
+   "signals": 147,
+   "wins": 44,
+   "win_rate": 29.93,
+   "avg_r": -0.3,
+   "total_r": -43.61,
+   "profit_factor": 0.54
+  }
+ },
+ "days": [
+  {
+   "date": "2026-11-03",
+   "startEur": 50,
+   "endEur": 49.75,
+   "pnlEur": -0.25,
+   "trades": 3,
+   "wins": 1,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-04",
+   "startEur": 49.75,
+   "endEur": 49.11,
+   "pnlEur": -0.64,
+   "trades": 4,
+   "wins": 1,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-06",
+   "startEur": 49.11,
+   "endEur": 47.36,
+   "pnlEur": -1.75,
+   "trades": 4,
+   "wins": 0,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-09",
+   "startEur": 47.36,
+   "endEur": 49.29,
+   "pnlEur": 1.93,
+   "trades": 6,
+   "wins": 4,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-10",
+   "startEur": 49.29,
+   "endEur": 50.81,
+   "pnlEur": 1.52,
+   "trades": 4,
+   "wins": 3,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-11",
+   "startEur": 50.81,
+   "endEur": 50.05,
+   "pnlEur": -0.76,
+   "trades": 3,
+   "wins": 0,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-12",
+   "startEur": 50.05,
+   "endEur": 49.88,
+   "pnlEur": -0.17,
+   "trades": 4,
+   "wins": 2,
+   "rules": "crabel_orb|own|long|day|trend"
+  }
+ ],
+ "practice": [
+  {
+   "date": "2026-10-27",
+   "startEur": 50,
+   "endEur": 50.4,
+   "pnlEur": 0.4,
+   "trades": 5,
+   "wins": 3,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-10-28",
+   "startEur": 50.4,
+   "endEur": 50.12,
+   "pnlEur": -0.28,
+   "trades": 3,
+   "wins": 2,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-10-29",
+   "startEur": 50.12,
+   "endEur": 48.75,
+   "pnlEur": -1.37,
+   "trades": 4,
+   "wins": 1,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-10-30",
+   "startEur": 48.75,
+   "endEur": 48.17,
+   "pnlEur": -0.58,
+   "trades": 3,
+   "wins": 1,
+   "rules": "crabel_orb|own|long|day|trend"
+  },
+  {
+   "date": "2026-11-02",
+   "startEur": 48.17,
+   "endEur": 46.08,
+   "pnlEur": -2.09,
+   "trades": 5,
+   "wins": 0,
+   "rules": "crabel_orb|own|long|day|trend"
+  }
+ ],
+ "assumptions": "Paper only. Fractional shares, €0 commission, 1 tick slippage each way, 4x intraday buying power, P&L converted at that day's EUR/USD close from Yahoo.",
+ "updated": "2026-12-19T23:00:51.483Z",
+ "variant": {
+  "strategy": "crabel_orb",
+  "targetR": null,
+  "longOnly": true,
+  "window": "day",
+  "trend": true
+ },
+ "autoLearn": true,
+ "ruleHistory": [
+  {
+   "kind": "tieBreak",
+   "date": "2026-11-03",
+   "from": "alpha",
+   "to": "relVol",
+   "label": "Signals on the same bar are now ranked by relative volume (was A-Z), from Nov 4",
+   "evidence": "Your call after Day 1: 15 breakouts fired at 09:40-09:45 and the first 3 alphabetically were taken. Day 1 stays as recorded."
+  }
+ ],
+ "model": {
+  "trainedOn": {
+   "from": "2026-08-26",
+   "to": "2026-11-11",
+   "sessions": 54,
+   "examples": 5624,
+   "winRate": 35.86
+  },
+  "oos": {
+   "from": "2026-09-24",
+   "to": "2026-11-11",
+   "examples": 3493,
+   "auc": 0.56,
+   "aucFirst": 0.57,
+   "aucSecond": 0.56
+  },
+  "gate": {
+   "threshold": 0.2,
+   "first": {
+    "all": -0.09,
+    "kept": 0.01,
+    "trades": 1746,
+    "keptTrades": 254
+   },
+   "second": {
+    "all": -0.16,
+    "kept": -0.2,
+    "trades": 1747,
+    "keptTrades": 300
+   }
+  },
+  "active": false,
+  "threshold": 0.2,
+  "weights": [
+   {
+    "feature": "stop distance (ATR)",
+    "weight": 0.14
+   },
+   {
+    "feature": "reward : risk",
+    "weight": -0.14
+   },
+   {
+    "feature": "method: Andrew abcd",
+    "weight": 0.09
+   },
+   {
+    "feature": "method: Linda soup",
+    "weight": -0.08
+   },
+   {
+    "feature": "distance from VWAP (ATR)",
+    "weight": -0.07
+   },
+   {
+    "feature": "SPY move so far %",
+    "weight": 0.07
+   }
+  ],
+  "forDate": "2026-11-12",
+  "trained": "2026-11-12T21:26:34.847Z"
+ },
+ "tieBreak": {
+  "mode": "relVol",
+  "from": "2026-11-04"
+ },
+ "tjr": {
+  "startEur": 50,
+  "equityEur": 49.89,
+  "startDate": "2026-11-04",
+  "endDate": "2026-11-11",
+  "days": [
+   {
+    "date": "2026-11-04",
+    "startEur": 50,
+    "endEur": 49.47,
+    "pnlEur": -0.53,
+    "trades": 2,
+    "wins": 0,
+    "rules": "tjr_sweep_fvg|own|both|day|any"
+   },
+   {
+    "date": "2026-11-06",
+    "startEur": 49.47,
+    "endEur": 50.74,
+    "pnlEur": 1.27,
+    "trades": 2,
+    "wins": 2,
+    "rules": "tjr_sweep_fvg|own|both|day|any"
+   },
+   {
+    "date": "2026-11-09",
+    "startEur": 50.74,
+    "endEur": 50.74,
+    "pnlEur": 0,
+    "trades": 0,
+    "wins": 0,
+    "rules": "tjr_sweep_fvg|own|both|day|any"
+   },
+   {
+    "date": "2026-11-10",
+    "startEur": 50.74,
+    "endEur": 49.89,
+    "pnlEur": -0.85,
+    "trades": 4,
+    "wins": 1,
+    "rules": "tjr_sweep_fvg|own|both|day|any"
+   },
+   {
+    "date": "2026-11-11",
+    "startEur": 49.89,
+    "endEur": 49.89,
+    "pnlEur": 0,
+    "trades": 1,
+    "wins": 0,
+    "rules": "tjr_sweep_fvg|own|both|day|any"
+   }
+  ],
+  "variant": {
+   "strategy": "tjr_sweep_fvg",
+   "targetR": null,
+   "longOnly": false,
+   "window": "day",
+   "trend": false
+  },
+  "label": "TJR: sweep, break of structure, fair value gap · long and short · 09:35-15:00 · fixed rules"
+ },
+ "world": [
+  {
+   "id": "europe",
+   "name": "Europe · ABCD, mornings",
+   "group": "Europe stocks",
+   "variant": {
+    "strategy": "aziz_abcd",
+    "targetR": 2,
+    "longOnly": true,
+    "window": "am",
+    "trend": false
+   },
+   "startEur": 50,
+   "equityEur": 46.24,
+   "startDate": "2026-11-05",
+   "endDate": "2026-11-11",
+   "days": [
+    {
+     "date": "2026-11-05",
+     "startEur": 50,
+     "endEur": 49.51,
+     "pnlEur": -0.49,
+     "trades": [
+      {
+       "ticker": "SAP.DE",
+       "side": "long",
+       "entryMin": 620,
+       "exitMin": 955,
+       "afterOpen": 50,
+       "heldMin": 335,
+       "notional": 95.9,
+       "r": -0.17,
+       "pnlEur": -0.08,
+       "exitReason": "flat by 15:55",
+       "why": "A 121.11, B 122.63, C 122.12: broke B",
+       "entry": 122.75,
+       "exit": 122.64,
+       "stop": 122.11,
+       "target": 124
+      },
+      {
+       "ticker": "ALV.DE",
+       "side": "long",
+       "entryMin": 625,
+       "exitMin": 685,
+       "afterOpen": 55,
+       "heldMin": 60,
+       "notional": 104.1,
+       "r": -1.02,
+       "pnlEur": -0.41,
+       "exitReason": "stop",
+       "why": "A 104.22, B 105.04, C 104.74: broke B",
+       "entry": 105.14,
+       "exit": 104.72,
+       "stop": 104.73,
+       "target": 105.93
+      }
+     ],
+     "vetoes": 3
+    },
+    {
+     "date": "2026-11-06",
+     "startEur": 49.51,
+     "endEur": 48.41,
+     "pnlEur": -1.1,
+     "trades": [
+      {
+       "ticker": "SIE.DE",
+       "side": "long",
+       "entryMin": 615,
+       "exitMin": 695,
+       "afterOpen": 45,
+       "heldMin": 80,
+       "notional": 90.74,
+       "r": -1.02,
+       "pnlEur": -0.51,
+       "exitReason": "stop",
+       "why": "A 94.21, B 95.29, C 94.79: broke B",
+       "entry": 95.3,
+       "exit": 94.77,
+       "stop": 94.78,
+       "target": 96.58
+      },
+      {
+       "ticker": "AIR.PA",
+       "side": "long",
+       "entryMin": 640,
+       "exitMin": 685,
+       "afterOpen": 70,
+       "heldMin": 45,
+       "notional": 93.59,
+       "r": -1.02,
+       "pnlEur": -0.51,
+       "exitReason": "stop",
+       "why": "A 91.06, B 92.57, C 92.15: broke B",
+       "entry": 92.63,
+       "exit": 92.13,
+       "stop": 92.14,
+       "target": 93.52
+      },
+      {
+       "ticker": "UCG.MI",
+       "side": "long",
+       "entryMin": 640,
+       "exitMin": 710,
+       "afterOpen": 70,
+       "heldMin": 70,
+       "notional": 13.71,
+       "r": -1.02,
+       "pnlEur": -0.08,
+       "exitReason": "stop",
+       "why": "A 88.91, B 90.18, C 89.85: broke B",
+       "entry": 90.37,
+       "exit": 89.83,
+       "stop": 89.84,
+       "target": 91.37
+      }
+     ],
+     "vetoes": 1
+    },
+    {
+     "date": "2026-11-09",
+     "startEur": 48.41,
+     "endEur": 47.43,
+     "pnlEur": -0.98,
+     "trades": [
+      {
+       "ticker": "MC.PA",
+       "side": "long",
+       "entryMin": 605,
+       "exitMin": 640,
+       "afterOpen": 35,
+       "heldMin": 35,
+       "notional": 115.53,
+       "r": -1.03,
+       "pnlEur": -0.5,
+       "exitReason": "stop",
+       "why": "A 84.82, B 85.88, C 85.56: broke B",
+       "entry": 85.91,
+       "exit": 85.54,
+       "stop": 85.55,
+       "target": 86.6
+      },
+      {
+       "ticker": "SIE.DE",
+       "side": "long",
+       "entryMin": 610,
+       "exitMin": 640,
+       "afterOpen": 40,
+       "heldMin": 30,
+       "notional": 78.11,
+       "r": -1.02,
+       "pnlEur": -0.48,
+       "exitReason": "stop",
+       "why": "A 92.78, B 93.77, C 93.42: broke B",
+       "entry": 93.98,
+       "exit": 93.4,
+       "stop": 93.41,
+       "target": 95.09
+      }
+     ],
+     "vetoes": 4
+    },
+    {
+     "date": "2026-11-10",
+     "startEur": 47.43,
+     "endEur": 46.63,
+     "pnlEur": -0.8,
+     "trades": [
+      {
+       "ticker": "ISP.MI",
+       "side": "long",
+       "entryMin": 655,
+       "exitMin": 840,
+       "afterOpen": 85,
+       "heldMin": 185,
+       "notional": 111.29,
+       "r": -1.02,
+       "pnlEur": -0.48,
+       "exitReason": "stop",
+       "why": "A 93.14, B 93.76, C 93.47: broke B",
+       "entry": 93.86,
+       "exit": 93.45,
+       "stop": 93.46,
+       "target": 94.57
+      },
+      {
+       "ticker": "UCG.MI",
+       "side": "long",
+       "entryMin": 660,
+       "exitMin": 900,
+       "afterOpen": 90,
+       "heldMin": 240,
+       "notional": 78.43,
+       "r": -1.02,
+       "pnlEur": -0.32,
+       "exitReason": "stop",
+       "why": "A 97.51, B 98.81, C 98.47: broke B",
+       "entry": 98.86,
+       "exit": 98.45,
+       "stop": 98.46,
+       "target": 99.63
+      }
+     ],
+     "vetoes": 2
+    },
+    {
+     "date": "2026-11-11",
+     "startEur": 46.63,
+     "endEur": 46.24,
+     "pnlEur": -0.39,
+     "trades": [
+      {
+       "ticker": "STLAM.MI",
+       "side": "long",
+       "entryMin": 605,
+       "exitMin": 610,
+       "afterOpen": 35,
+       "heldMin": 5,
+       "notional": 72.38,
+       "r": -1.02,
+       "pnlEur": -0.48,
+       "exitReason": "stop",
+       "why": "A 81.27, B 82.02, C 81.75: broke B",
+       "entry": 82.27,
+       "exit": 81.73,
+       "stop": 81.74,
+       "target": 83.24
+      },
+      {
+       "ticker": "TTE.PA",
+       "side": "long",
+       "entryMin": 615,
+       "exitMin": 625,
+       "afterOpen": 45,
+       "heldMin": 10,
+       "notional": 129.78,
+       "r": -1.03,
+       "pnlEur": -0.48,
+       "exitReason": "stop",
+       "why": "A 103.09, B 104.03, C 103.69: broke B",
+       "entry": 104.05,
+       "exit": 103.67,
+       "stop": 103.68,
+       "target": 104.76
+      },
+      {
+       "ticker": "ENI.MI",
+       "side": "long",
+       "entryMin": 650,
+       "exitMin": 955,
+       "afterOpen": 80,
+       "heldMin": 305,
+       "notional": 84.98,
+       "r": 0.98,
+       "pnlEur": 0.45,
+       "exitReason": "flat by 15:55",
+       "why": "A 103.28, B 104.11, C 103.65: broke B",
+       "entry": 104.2,
+       "exit": 104.75,
+       "stop": 103.64,
+       "target": 105.44
+      },
+      {
+       "ticker": "SHEL.L",
+       "side": "long",
+       "entryMin": 650,
+       "exitMin": 955,
+       "afterOpen": 80,
+       "heldMin": 305,
+       "notional": 61.99,
+       "r": 0.31,
+       "pnlEur": 0.14,
+       "exitReason": "flat by 15:55",
+       "why": "A 108.79, B 109.59, C 109.15: broke B",
+       "entry": 109.95,
+       "exit": 110.2,
+       "stop": 109.14,
+       "target": 111.54
+      },
+      {
+       "ticker": "TTE.PA",
+       "side": "long",
+       "entryMin": 650,
+       "exitMin": 955,
+       "afterOpen": 80,
+       "heldMin": 305,
+       "notional": 35.71,
+       "r": -0.1,
+       "pnlEur": -0.02,
+       "exitReason": "flat by 15:55",
+       "why": "A 103.09, B 104.07, C 103.53: broke B",
+       "entry": 104.2,
+       "exit": 104.13,
+       "stop": 103.52,
+       "target": 105.53
+      }
+     ],
+     "vetoes": 0
+    }
+   ]
+  },
+  {
+   "id": "asia",
+   "name": "Asia · VWAP pullback, mornings",
+   "group": "Asia stocks",
+   "variant": {
+    "strategy": "shannon_vwap",
+    "targetR": 3,
+    "longOnly": true,
+    "window": "am",
+    "trend": false
+   },
+   "startEur": 50,
+   "equityEur": 54.29,
+   "startDate": "2026-11-05",
+   "endDate": "2026-11-11",
+   "days": [
+    {
+     "date": "2026-11-05",
+     "startEur": 50,
+     "endEur": 49.49,
+     "pnlEur": -0.51,
+     "trades": [
+      {
+       "ticker": "0005.HK",
+       "side": "long",
+       "entryMin": 620,
+       "exitMin": 650,
+       "afterOpen": 50,
+       "heldMin": 30,
+       "notional": 200,
+       "r": -1.05,
+       "pnlEur": -0.51,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 86.84 and held",
+       "entry": 86.96,
+       "exit": 86.74,
+       "stop": 86.75,
+       "target": 87.79
+      }
+     ],
+     "vetoes": 2
+    },
+    {
+     "date": "2026-11-06",
+     "startEur": 49.49,
+     "endEur": 49.36,
+     "pnlEur": -0.13,
+     "trades": [
+      {
+       "ticker": "8306.T",
+       "side": "long",
+       "entryMin": 605,
+       "exitMin": 650,
+       "afterOpen": 35,
+       "heldMin": 45,
+       "notional": 40.56,
+       "r": -1.01,
+       "pnlEur": -0.5,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 93.7 and held",
+       "entry": 94.24,
+       "exit": 93.08,
+       "stop": 93.09,
+       "target": 97.65
+      },
+      {
+       "ticker": "9984.T",
+       "side": "long",
+       "entryMin": 615,
+       "exitMin": 620,
+       "afterOpen": 45,
+       "heldMin": 5,
+       "notional": 86.48,
+       "r": -1.03,
+       "pnlEur": -0.51,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 62.67 and held",
+       "entry": 62.91,
+       "exit": 62.54,
+       "stop": 62.55,
+       "target": 63.95
+      },
+      {
+       "ticker": "0700.HK",
+       "side": "long",
+       "entryMin": 620,
+       "exitMin": 680,
+       "afterOpen": 50,
+       "heldMin": 60,
+       "notional": 70.92,
+       "r": -1.03,
+       "pnlEur": -0.26,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 88.48 and held",
+       "entry": 88.59,
+       "exit": 88.27,
+       "stop": 88.28,
+       "target": 89.48
+      },
+      {
+       "ticker": "7203.T",
+       "side": "long",
+       "entryMin": 630,
+       "exitMin": 630,
+       "afterOpen": 60,
+       "heldMin": 0,
+       "notional": 84.44,
+       "r": -1.03,
+       "pnlEur": -0.26,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 118.69 and held",
+       "entry": 118.78,
+       "exit": 118.41,
+       "stop": 118.42,
+       "target": 119.82
+      },
+      {
+       "ticker": "9984.T",
+       "side": "long",
+       "entryMin": 635,
+       "exitMin": 675,
+       "afterOpen": 65,
+       "heldMin": 40,
+       "notional": 71.17,
+       "r": 2.88,
+       "pnlEur": 1.4,
+       "exitReason": "target",
+       "why": "tagged rising VWAP 62.7 and held",
+       "entry": 62.81,
+       "exit": 64.05,
+       "stop": 62.38,
+       "target": 64.06
+      }
+     ],
+     "vetoes": 1
+    },
+    {
+     "date": "2026-11-09",
+     "startEur": 49.36,
+     "endEur": 50.36,
+     "pnlEur": 1,
+     "trades": [
+      {
+       "ticker": "005930.KS",
+       "side": "long",
+       "entryMin": 605,
+       "exitMin": 930,
+       "afterOpen": 35,
+       "heldMin": 325,
+       "notional": 34.32,
+       "r": -0.74,
+       "pnlEur": -0.37,
+       "exitReason": "flat by 15:55",
+       "why": "tagged rising VWAP 77.7 and held",
+       "entry": 78.58,
+       "exit": 77.74,
+       "stop": 77.45,
+       "target": 82.09
+      },
+      {
+       "ticker": "6758.T",
+       "side": "long",
+       "entryMin": 615,
+       "exitMin": 695,
+       "afterOpen": 45,
+       "heldMin": 80,
+       "notional": 79.95,
+       "r": 2.93,
+       "pnlEur": 1.45,
+       "exitReason": "target",
+       "why": "tagged rising VWAP 116.51 and held",
+       "entry": 116.62,
+       "exit": 118.73,
+       "stop": 115.9,
+       "target": 118.74
+      },
+      {
+       "ticker": "8306.T",
+       "side": "long",
+       "entryMin": 620,
+       "exitMin": 900,
+       "afterOpen": 50,
+       "heldMin": 280,
+       "notional": 83.17,
+       "r": -0.32,
+       "pnlEur": -0.08,
+       "exitReason": "flat by 15:55",
+       "why": "tagged rising VWAP 97.56 and held",
+       "entry": 97.63,
+       "exit": 97.53,
+       "stop": 97.32,
+       "target": 98.64
+      }
+     ],
+     "vetoes": 0
+    },
+    {
+     "date": "2026-11-10",
+     "startEur": 50.36,
+     "endEur": 51.84,
+     "pnlEur": 1.48,
+     "trades": [
+      {
+       "ticker": "0005.HK",
+       "side": "long",
+       "entryMin": 605,
+       "exitMin": 790,
+       "afterOpen": 35,
+       "heldMin": 185,
+       "notional": 201.44,
+       "r": 4.27,
+       "pnlEur": 1.48,
+       "exitReason": "target",
+       "why": "tagged rising VWAP 86.98 and held",
+       "entry": 87.02,
+       "exit": 87.66,
+       "stop": 86.87,
+       "target": 87.67
+      }
+     ],
+     "vetoes": 2
+    },
+    {
+     "date": "2026-11-11",
+     "startEur": 51.84,
+     "endEur": 54.29,
+     "pnlEur": 2.45,
+     "trades": [
+      {
+       "ticker": "9988.HK",
+       "side": "long",
+       "entryMin": 610,
+       "exitMin": 610,
+       "afterOpen": 40,
+       "heldMin": 0,
+       "notional": 207.36,
+       "r": -1.06,
+       "pnlEur": -0.51,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 77.63 and held",
+       "entry": 77.69,
+       "exit": 77.5,
+       "stop": 77.51,
+       "target": 78.19
+      },
+      {
+       "ticker": "0700.HK",
+       "side": "long",
+       "entryMin": 615,
+       "exitMin": 635,
+       "afterOpen": 45,
+       "heldMin": 20,
+       "notional": 205.32,
+       "r": 3.83,
+       "pnlEur": 1.65,
+       "exitReason": "target",
+       "why": "tagged rising VWAP 85.61 and held",
+       "entry": 85.75,
+       "exit": 86.44,
+       "stop": 85.57,
+       "target": 86.45
+      },
+      {
+       "ticker": "9988.HK",
+       "side": "long",
+       "entryMin": 620,
+       "exitMin": 620,
+       "afterOpen": 50,
+       "heldMin": 0,
+       "notional": 0,
+       "r": -1.04,
+       "pnlEur": 0,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 77.62 and held",
+       "entry": 77.69,
+       "exit": 77.42,
+       "stop": 77.43,
+       "target": 78.43
+      },
+      {
+       "ticker": "9988.HK",
+       "side": "long",
+       "entryMin": 630,
+       "exitMin": 645,
+       "afterOpen": 60,
+       "heldMin": 15,
+       "notional": 0,
+       "r": -1.03,
+       "pnlEur": 0,
+       "exitReason": "stop",
+       "why": "tagged rising VWAP 77.61 and held",
+       "entry": 77.61,
+       "exit": 77.27,
+       "stop": 77.28,
+       "target": 78.88
+      },
+      {
+       "ticker": "005930.KS",
+       "side": "long",
+       "entryMin": 645,
+       "exitMin": 665,
+       "afterOpen": 75,
+       "heldMin": 20,
+       "notional": 91.95,
+       "r": 2.47,
+       "pnlEur": 1.31,
+       "exitReason": "target",
+       "why": "tagged rising VWAP 81.14 and held",
+       "entry": 81.57,
+       "exit": 82.73,
+       "stop": 81.1,
+       "target": 82.74
+      }
+     ],
+     "vetoes": 0
+    }
+   ]
+  }
+ ],
+ "dataMode": "replay",
+ "costReport": {
+  "crabel": {
+   "trades": 28,
+   "commissionFree": {
+    "gross": -0.12,
+    "cost": 0.18,
+    "net": -0.3,
+    "model": "zero-commission app"
+   },
+   "perOrder": {
+    "gross": -0.12,
+    "cost": 50.58,
+    "net": -50.7,
+    "model": "$1 minimum per order"
+   }
+  },
+  "tjr": {
+   "trades": 9,
+   "commissionFree": {
+    "gross": -0.11,
+    "cost": 0.06,
+    "net": -0.17,
+    "model": "zero-commission app"
+   },
+   "perOrder": {
+    "gross": -0.11,
+    "cost": 16.26,
+    "net": -16.37,
+    "model": "$1 minimum per order"
+   }
+  },
+  "europe": {
+   "trades": 14,
+   "commissionFree": {
+    "gross": -3.76,
+    "cost": 0.24,
+    "net": -4,
+    "model": "zero-commission app"
+   },
+   "perOrder": {
+    "gross": -3.76,
+    "cost": 25.44,
+    "net": -29.2,
+    "model": "$1 minimum per order"
+   }
+  },
+  "asia": {
+   "trades": 15,
+   "commissionFree": {
+    "gross": 4.29,
+    "cost": 0.3,
+    "net": 3.99,
+    "model": "zero-commission app"
+   },
+   "perOrder": {
+    "gross": 4.29,
+    "cost": 27.3,
+    "net": -23.01,
+    "model": "$1 minimum per order"
+   }
+  }
+ }
+}

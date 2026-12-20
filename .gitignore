@@ -1,0 +1,20 @@
+node_modules/
+dist/
+vendor/
+# Secrets are never committed
+.env
+.env.*
+*.bak
+*.tmp
+*.lock
+*.log
+# Notes the scripts write, and your own reports
+/vault/
+/reports/
+/btc-bot/
+# Everything the desk downloads or records: price data is not ours to share
+/data/*
+!/data/champion.json
+!/data/forward/
+/data/forward/*
+!/data/forward/state.json

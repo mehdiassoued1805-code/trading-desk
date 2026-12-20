@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,300;1,400&family=Inter:wght@400;500;600&display=swap">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+/* One session: its paper books, its chart and how the day is going. */
+* { box-sizing: border-box; }
+html { background: #07101f; }
+body { margin: 0; color: #eaf3f7; font: 14px/1.45 Inter, system-ui, sans-serif; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 22px 18px 44px; display: grid; gap: 22px; }
+a.back { color: #9fc6cf; text-decoration: none; font-size: 13px; }
+h1 { margin: 4px 0 0; font: italic 300 40px/1.05 Fraunces, Georgia, serif; }
+h2 { margin: 0 0 10px; font: italic 400 19px Fraunces, Georgia, serif; color: #cfe3e8; }
+.sub { color: #9fc6cf; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.dot.on { background: #46e1e1; box-shadow: 0 0 10px #46e1e1; animation: p 1.8s infinite; }
+.glass { background: rgba(10,30,48,.55); border: 1px solid rgba(160,220,235,.18); border-radius: 16px; backdrop-filter: blur(9px); padding: 15px 17px; min-width: 0; animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+button.tile { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: 2px; transition: transform .3s, border-color .3s; }
+button.tile:hover, button.tile:focus-visible { transform: translateY(-3px); border-color: rgba(70,225,225,.6); }
+button.tile.on { border-color: #46e1e1; }
+.tile span { font-size: 12.5px; color: #cfe3e8; } .tile b { font: 500 22px Inter, sans-serif; font-variant-numeric: tabular-nums; } .tile small { color: #9fc6cf; font-size: 11.5px; }
+.up { color: #5aebaa !important; } .down { color: #ff8a7e !important; }
+.pick { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: rgba(160,220,235,.3) transparent; }
+.pick button { flex: none; font: 500 12px Inter, sans-serif; padding: 4px 11px; border-radius: 99px; border: 1px solid rgba(160,220,235,.22); background: transparent; color: #cfe3e8; cursor: pointer; }
+.pick button.on { border-color: #46e1e1; color: #fff; background: rgba(70,225,225,.14); }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.move { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(160,220,235,.12); font-size: 13px; }
+.move:last-child { border: 0; }
+.muted { color: #9fc6cf; font-size: 12.5px; margin: 0; }
+@keyframes p { 50% { opacity: .4; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .glass, .dot { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header><a class="back" href="/">← Back to the team</a><h1 id="title">Session</h1><div class="sub"><i class="dot" id="dot"></i><span id="state">Connecting</span></div></header>
+  <p class="muted" id="progress"></p>
+  <section class="tiles" id="books"></section>
+  <section class="glass"><h2 id="chart-title">Chart</h2><div class="pick" id="symbols"></div><div class="pick" id="tf"></div><div id="candles" style="height:380px"></div><p class="muted" id="note"></p></section>
+  <div class="two">
+    <section class="glass"><h2>Money</h2><p class="muted" id="money-note"></p><div id="money" style="height:220px"></div></section>
+    <section class="glass"><h2>Latest moves</h2><div id="moves"></div></section>
+  </div>
+  <section class="glass"><h2>Wire: market and headlines</h2><p class="muted" id="wire-note"></p><div id="wire"></div></section>
+</div>
+<script src="/app/sitenav.js"></script>
+<script src="space.js"></script>
+<script>
+const $ = id => document.getElementById(id), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+Space.start($("sky"));
+const id = ["asia", "europe", "us"].includes(new URLSearchParams(location.search).get("id")) ? new URLSearchParams(location.search).get("id") : "us";
+const BOOKS = { asia: /^(asia|practice-asia|focus-asia|hl-asia):/, europe: /^(europe|practice-europe|focus-europe|hl-europe):/, us: /^(crabel|tjr|practice-us|hl-us):/ };
+const TFS = ["5m", "15m", "1h", "4h", "1d"];
+let symbol = null, tf = "5m", bookId = null, chart, candle, moneyChart, moneyLine, shown = "", framed = "";
+const money = (v, cur, sign) => `${sign ? (v > 0 ? "+" : v < 0 ? "−" : "") : ""}${cur === "USD" ? "$" : "€"}${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const base = () => ({ autoSize: true, layout: { background: { color: "transparent" }, textColor: "#9fc6cf" }, grid: { vertLines: { color: "rgba(160,220,235,.08)" }, horzLines: { color: "rgba(160,220,235,.08)" } }, timeScale: { timeVisible: true, secondsVisible: false, borderColor: "rgba(160,220,235,.2)" }, rightPriceScale: { borderColor: "rgba(160,220,235,.2)" } });
+function charts() {
+  if (chart || !window.LightweightCharts) return !!chart;
+  chart = LightweightCharts.createChart($("candles"), base());
+  candle = chart.addCandlestickSeries({ upColor: "#5aebaa", downColor: "#ff8a7e", wickUpColor: "#5aebaa", wickDownColor: "#ff8a7e", borderVisible: false });
+  moneyChart = LightweightCharts.createChart($("money"), base());
+  moneyLine = moneyChart.addAreaSeries({ lineColor: "#46e1e1", topColor: "rgba(70,225,225,.28)", bottomColor: "rgba(70,225,225,0)", lineWidth: 2 });
+  $("tf").replaceChildren(...TFS.map(k => { const b = el("button", k === tf ? "on" : "", k); b.onclick = () => { tf = k; [...$("tf").children].forEach(n => n.classList.toggle("on", n === b)); drawChart(); }; return b; }));
+  return true;
+}
+async function drawChart() {
+  if (!symbol || !charts()) return;
+  const want = `${symbol}|${tf}`, q = await (await fetch(`candles.json?symbol=${encodeURIComponent(symbol)}&tf=${tf}`)).json();
+  if (want !== `${symbol}|${tf}`) return;
+  $("chart-title").textContent = symbol;
+  candle.setData(q.bars);
+  if (want !== shown) { chart.timeScale().fitContent(); shown = want; }
+  const from = q.bars[0]?.time ?? 0;
+  candle.setMarkers(q.marks.filter(m => m.time >= from).map(m => ({ time: m.time, position: m.buy ? "belowBar" : "aboveBar", color: m.buy ? "#5aebaa" : "#ff8a7e", shape: m.buy ? "arrowUp" : "arrowDown", text: m.text })));
+  $("note").textContent = id === "us" && !symbol.startsWith("xyz:") ? "New York session time. Arrows mark paper fills." : "Prices are indexed, first close = 100. The axis counts the session from 09:30. Arrows mark paper fills.";
+}
+async function drawBook() {
+  if (!bookId || !charts()) return;
+  const b = await (await fetch(`book.json?id=${encodeURIComponent(bookId)}`)).json();
+  if (!b) return;
+  $("money-note").textContent = `${b.name}: ${money(b.equity, b.currency)} (${money(b.equity - b.start, b.currency, true)})`;
+  const off = t => t - new Date(t * 1000).getTimezoneOffset() * 60;
+  moneyLine.setData(b.tape.map(p => ({ time: off(p.t), value: p.e })));
+  if (framed !== b.id) { moneyChart.timeScale().fitContent(); framed = b.id; }
+  $("moves").replaceChildren(...(b.trades.length ? b.trades.slice(0, 8).map(t => {
+    const r = el("div", "move"), left = el("span", "", `${t.side === "BUY" ? "Bought" : "Sold"} ${t.symbol}`);
+    left.title = t.strategy; r.onclick = () => { location.href = `/app/#analysis?symbol=${encodeURIComponent(t.symbol)}`; }; r.style.cursor = "pointer"; r.title = "Open this market in Chart Analysis, with this trade on the chart";
+    r.append(left, el("span", t.pnl > 0 ? "up" : t.pnl < 0 ? "down" : "", t.open ? `${money(t.pnl, b.currency, true)} open` : money(t.pnl, b.currency, true))); return r;
+  }) : [el("p", "muted", "No fills in this book yet.")]));
+}
+async function tick() {
+  let s; try { s = await (await fetch("state.json")).json(); } catch { $("state").textContent = "Desk not answering"; return; }
+  const x = s.sessions[id], D = s.desk, books = D.books.filter(b => BOOKS[id].test(b.id));
+  $("title").textContent = x?.name ?? id; document.title = `${x?.name ?? id} session`;
+  $("dot").className = `dot ${x?.open ? "on" : ""}`;
+  $("state").textContent = x ? `${x.holiday ? `Closed: ${x.holiday}` : x.open ? `Open${x.delayMin != null ? `, data ${x.delayMin} min behind` : ""}` : "Closed"} · ${x.opens}–${x.closes} your time` : "Waiting for data";
+  const f = books.reduce((a, b) => ({ s: a.s + b.funnel.signals, m: a.m + b.funnel.matched, v: a.v + b.funnel.vetoed, y: a.y + b.funnel.filled, c: a.c + b.funnel.closed }), { s: 0, m: 0, v: 0, y: 0, c: 0 });
+  $("progress").textContent = books.length ? `${books[0].date}: ${f.s} signals seen, ${f.m} matched a strategy, ${f.v} stopped by HYDRA, ${f.y} filled, ${f.c} closed.` : "No book has opened for this session yet.";
+  if (!bookId || !books.some(b => b.id === bookId)) bookId = books.find(b => /^(practice|hl)/.test(b.id))?.id ?? books[0]?.id ?? null;
+  $("books").replaceChildren(...books.map(b => {
+    const t = el("button", `glass tile ${b.id === bookId ? "on" : ""}`), d = b.dayPnl; t.style.animation = "none";
+    t.append(el("span", "", `${b.name.replace(" · $100k", "")}${b.policy === "gradeA" ? ", Grade A" : ""}`), el("b", "", money(b.equity, b.currency)), el("small", d > 0 ? "up" : d < 0 ? "down" : "", `${money(d, b.currency, true)} · ${b.funnel.filled} fills`));
+    t.onclick = () => { bookId = b.id; tick(); }; return t;
+  }));
+  const rows = (D.radar[id] || []).map(r => r.symbol).filter(y => y !== "SPY"), hl = id === "us" ? [] : s.charts.filter(y => y.startsWith("xyz:") || ["BTC", "ETH", "SOL"].includes(y)), list = [...rows, ...hl];
+  if (!symbol) symbol = list[0] ?? null;
+  if ($("symbols").children.length !== list.length) $("symbols").replaceChildren(...list.map(y => { const b = el("button", "", y); b.onclick = () => { symbol = y; drawChart(); [...$("symbols").children].forEach(n => n.classList.toggle("on", n.textContent === y)); }; return b; }));
+  [...$("symbols").children].forEach(n => n.classList.toggle("on", n.textContent === symbol));
+  drawChart(); drawBook(); drawWire();
+}
+// The News Monitor's last check. Shown only: it never changes a trade.
+async function drawWire() {
+  let w; try { w = await (await fetch("wire.json")).json(); } catch { return; }
+  const sign = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}%`;
+  $("wire-note").textContent = w.at ? `${w.stress.on ? `Market stress: ${w.stress.why.join(", ")}.` : "No market stress."} ${w.gauges.map(g => `${g.name} ${sign(g.pct)}`).join(" · ")}. Checked ${new Date(w.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Headlines are leads, not facts, and are not scored.` : "First check pending.";
+  $("wire-note").className = `muted ${w.stress?.on ? "down" : ""}`;
+  const moving = (w.moves || []).filter(m => m.moving).map(m => { const r = el("div", "move"); r.append(el("span", "", `${m.symbol} moving`), el("span", m.pct > 0 ? "up" : "down", sign(m.pct))); return r; });
+  const items = (w.items || []).slice(0, 10).map(x => {
+    const r = el("div", "move"), a = el("a", "", x.title); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.style.color = "#eaf3f7";
+    r.append(a, el("span", "muted", `${x.tickers.join(", ")} · ${new Date(x.at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`)); return r;
+  });
+  $("wire").replaceChildren(...moving, ...(items.length ? items : [el("p", "muted", "No headlines in the last 24 hours.")]));
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" translate="no"><!-- no auto-translation: it renamed traders and coins ("slingoor" became "porta a fionda") -->
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Copy Bot">
+<meta name="theme-color" content="#07101f">
+<title>Copy Bot</title>
+<style>
+/* The Copy Bot's phone page (scripts/copy-desk.js serves it). Paper only. */
+:root { --bg: #07101f; --card: #0d1b30; --raise: #132640; --fg: #eaf3f7; --muted: #8fb3bf; --accent: #46e1e1; --up: #5aebaa; --down: #ff8a7e; --warn: #f2c56b; --line: rgba(160,220,235,.14); color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
+body { min-height: 100dvh; }
+.app { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 150px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; } /* minmax(0): long coin names shorten instead of widening the page */
+.top { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.top .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.top .dot.on { background: var(--up); box-shadow: 0 0 0 4px rgba(90,235,170,.18); }
+.top .st { margin-left: auto; font-weight: 500; font-size: 12px; color: var(--muted); }
+.pill { font: 700 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; padding: 4px 6px; border-radius: 5px; border: 1px solid var(--warn); color: var(--warn); }
+.num { font-variant-numeric: tabular-nums; }
+.hero .eq { font-size: 46px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.hero .eq small { font-size: 26px; color: var(--muted); font-weight: 600; }
+.hero .chg { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.pos { color: var(--up); } .neg { color: var(--down); } .mut { color: var(--muted); }
+svg.curve { width: 100%; height: 80px; display: block; margin: 8px 0 2px; }
+.axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+a.row { color: inherit; text-decoration: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.warn { color: var(--warn); border-color: var(--warn); font-weight: 700; }
+.chip { font-size: 12px; padding: 5px 10px; border-radius: 99px; background: var(--raise); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+button.chip { font: inherit; font-size: 13px; color: var(--fg); cursor: pointer; }
+h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; }
+h2 span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px; min-width: 0; }
+.card .nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .foot { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+.row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--raise); font-size: 12px; font-weight: 700; color: var(--accent); }
+.row .ic.buy { color: var(--up); } .row .ic.sell { color: var(--warn); } .row .ic.skip, .row .ic.rule { color: var(--muted); }
+.row .tx { min-width: 0; flex: 1; }
+.row .tx b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.row .tx span { display: block; font-size: 12px; color: var(--muted); }
+.row .amt { text-align: right; font-weight: 650; white-space: nowrap; }
+.row .amt span { display: block; font-size: 12px; font-weight: 500; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.note { font-size: 12px; color: var(--muted); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.dock .in { max-width: 448px; margin: 0 auto; display: grid; gap: 8px; }
+.reply { background: var(--raise); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; font-size: 14px; }
+form { display: flex; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 5px 5px 5px 16px; }
+form input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; font-size: 16px; } /* 16px: iOS does not zoom the page on focus */
+form button { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--accent); color: #06121c; font-size: 18px; font-weight: 700; cursor: pointer; }
+form button:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><span class="dot" id="dot"></span>Copy Bot <span class="pill" title="Pretend money. No real orders.">PAPER</span><span class="st" id="st">connecting…</span></div>
+  <section class="hero" aria-live="polite">
+    <div class="eq num" id="eq">$—</div>
+    <div class="chg num" id="chg"></div>
+    <svg class="curve" id="curve" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Paper account value over time"></svg>
+    <div class="axis"><span id="ax0"></span><span>dashed line: your deposit</span><span>now</span></div>
+    <div class="chips" id="rules"></div>
+  </section>
+  <section><h2>Who it copies <span id="tr-n"></span></h2><p class="note" style="margin:0 0 4px">Every trader below is copied in a shadow book with no money. Only a proven trader gets real copies: 20+ shadow copies, net positive even without its best coin. The best proven ones are copied; one more joins for each half of the deposit the account holds. A trader that keeps losing is benched, then replaced from the leaderboard.</p><div id="traders"></div><p class="note" id="tr-more" style="margin:8px 0 0"></p><div class="chips" id="names" style="margin-top:8px"></div></section>
+  <section><h2>Open copies <span id="op-n"></span></h2><div id="open"></div></section>
+  <section><h2>Activity <span id="ac-n"></span></h2><div id="activity"></div></section>
+  <section><h2>Is it working?</h2><div class="card" id="proof"></div></section>
+  <p class="note">Paper only: pretend money, real prices. This page cannot buy or sell anything. Prices come from DexScreener and trades from the public Solana network. Costs are assumed: 1% in fees each way, the order's effect on the price, and a small network fee.</p>
+</main>
+<div class="dock"><div class="in">
+  <div class="reply" id="reply" hidden></div>
+  <form id="f"><input id="q" placeholder="Give the bot a task…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Task for the bot" maxlength="400"><button type="submit" aria-label="Send">↑</button></form>
+</div></div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const usd = v => `${v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const signed = v => `${v >= 0 ? "+" : "−"}${usd(Math.abs(v))}`, pct = v => `${v >= 0 ? "+" : "−"}${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 1 })}%`;
+  const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? `${Math.round(s)}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
+  const tone = v => (v > 0 ? "pos" : v < 0 ? "neg" : "mut");
+  const big = v => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${Math.round(v)}`);
+  let names = null;
+
+  function draw(s) {
+    $("dot").className = "dot" + (s.net.live ? " on" : "");
+    const priceAge = s.net.pricesAt ? Math.round((s.now - s.net.pricesAt) / 1000) : null; // both times are the PC's clock
+    $("st").textContent = !s.traders.length ? "nobody to copy yet" : !s.net.live ? "reconnecting…" : s.positions.length && priceAge != null ? `live · prices ${priceAge < 60 ? priceAge + "s" : Math.round(priceAge / 60) + "m"} old` : `live · watching ${s.traders.length}`;
+    const [whole, cents] = usd(s.equity).split(".");
+    $("eq").replaceChildren(whole, el("small", "", "." + cents));
+    const d = s.equity - s.deposit;
+    $("chg").className = "chg num " + tone(d); $("chg").textContent = `${signed(d)} (${pct(d / s.deposit * 100)}) since the ${usd(s.deposit)} paper deposit`;
+    // Curve
+    // The scale always spans at least 10% of the deposit, so a 3% dip looks like 3%, not a crash.
+    const c = (s.curve.length > 1 ? s.curve : [[s.now - 1, s.deposit]]).concat([[s.now, s.equity]]), vals = c.map(p => p[1]).concat(s.deposit), mid = (Math.min(...vals) + Math.max(...vals)) / 2;
+    const span = Math.max(Math.max(...vals) - Math.min(...vals), s.deposit * 0.1), lo = mid - span / 2, t0 = c[0][0], tw = c.at(-1)[0] - t0 || 1, y = v => (92 - (v - lo) / span * 84).toFixed(1);
+    const pts = c.map(p => `${((p[0] - t0) / tw * 300).toFixed(1)},${y(p[1])}`).join(" "), col = d >= 0 ? "#5aebaa" : "#ff8a7e";
+    $("curve").innerHTML = `<line x1="0" x2="300" y1="${y(s.deposit)}" y2="${y(s.deposit)}" stroke="#8fb3bf" stroke-width="1" stroke-dasharray="3 4" opacity=".6" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    $("ax0").textContent = ago(t0);
+    const r = s.rules;
+    $("rules").replaceChildren(...[r.delaySec ? `buys ${r.delaySec}s after them` : "buys as soon as it sees their buy", "sells when they sell", `takes profit at ${r.takeProfitX}×`, r.lockHour == null ? "no daily lock" : `closes all at ${r.lockHour}:00`, `${r.sizePct}% per copy`, `max ${r.maxOpen} open`, `skips coins under ${big(r.minLiqUsd)}`, r.stopLossPct ? `sells a copy down ${r.stopLossPct}%` : "no stop loss", r.stopAtPct ? `pauses if the account falls ${r.stopAtPct}% from its best (${usd(s.peak * (1 - r.stopAtPct / 100))})` : "no account guard"].map(x => el("span", "chip", x)));
+    if (s.paused) $("rules").prepend(el("span", "chip warn", "PAUSED · type resume"));
+    // Traders
+    const act = s.ranking.filter(x => x.active).length;
+    $("tr-n").textContent = s.traders.length ? `${act} with money · ${s.traders.length} watched${act ? "" : " · no proven wallet yet, so no copies"}` : "";
+    const shown = s.ranking.slice(0, 8), rest = s.ranking.length - shown.length;
+    $("tr-more").textContent = rest > 0 ? `and ${rest} more being watched` : "";
+    $("traders").replaceChildren(...shown.map((x, i) => row(String(i + 1), x.active ? "buy" : x.benched ? "skip" : "rule", x.name, x.active ? "copying with the account's money" : x.benched ? "benched: losing after costs" : x.proven ? "proven, no room in the account yet" : `watching: ${Math.max(0, 20 - x.n)} more shadow copies before money`,
+      x.n ? pct(x.avg * 100) : "new", `${x.n} shadow cop${x.n === 1 ? "y" : "ies"}`, x.n ? tone(x.avg) : "")));
+    $("names").hidden = s.traders.length >= 4 || !names?.length;
+    if (!$("names").hidden && !$("names").childElementCount) $("names").replaceChildren(el("span", "note", "Today's most profitable public wallets (kolscan.io). Tap to copy:"), ...names.filter(n => !s.traders.some(t => t.wallet === n.wallet)).slice(0, 8).map(n => { const b = el("button", "chip", `@${n.name}`); b.type = "button"; b.onclick = () => send(`copy @${n.name}`); return b; }));
+    // Open copies
+    $("op-n").textContent = s.positions.length || s.pending.length ? `${s.positions.length} open${s.pending.length ? ` · ${s.pending.length} waiting` : ""}` : "";
+    $("open").replaceChildren(...(s.positions.length || s.pending.length ? [...s.pending.map(p => row("…", "", `Copying ${p.trader}'s buy`, p.dueAt > Date.now() ? `in ${Math.round((p.dueAt - Date.now()) / 1000)}s` : "waiting for a first price", "", "")),
+      // Tap a copy to see the same coin on DexScreener. A coin nobody is trading keeps the same price: that is the market, not a frozen page.
+      ...s.positions.map(p => { const pnl = p.value + p.back - p.cost, n = row(p.symbol.replace(/^\$/, "").slice(0, 3).toUpperCase(), "buy", p.symbol, `${usd(p.cost)} in · copied ${p.trader} ${ago(p.entryAt)}`, usd(p.value), pct(pnl / p.cost * 100), tone(pnl), `https://dexscreener.com/solana/${p.mint}`);
+        if (p.trades5 != null) n.querySelector(".tx").append(el("span", "", `${p.mc ? `market cap ${big(p.mc)} · ` : ""}${p.trades5 ? `${p.trades5} trade${p.trades5 === 1 ? "" : "s"} in the last 5 min` : "nobody has traded it for 5 min, so the price is not moving"}`)); return n; })]
+      : [el("p", "empty", s.traders.length ? `Nothing open. The bot buys ${s.rules.delaySec} seconds after one of your traders buys.` : "Add a trader first.")]));
+    // Activity
+    $("ac-n").textContent = s.stats.n ? `${s.stats.n} closed` : "";
+    $("activity").replaceChildren(...(s.activity.length ? s.activity.map(a => row({ buy: "↗", sell: "↙", skip: "–", rule: "⚙" }[a.kind] || "•", a.kind, a.text.split(" · ")[0], [a.text.split(" · ").slice(1).join(" · "), ago(a.at)].filter(Boolean).join(" · "),
+      a.pnl != null ? signed(a.pnl) : a.usd != null ? usd(a.usd) : "", a.pct != null ? pct(a.pct) : "", a.pnl != null ? tone(a.pnl) : "")) : [el("p", "empty", "Nothing yet.")]));
+    // Evidence
+    const st = s.stats, box = $("proof");
+    box.replaceChildren(el("div", "nm", st.n ? `${st.n} closed cop${st.n === 1 ? "y" : "ies"} · ${Math.round(st.winRate * 100)}% won · ${pct(st.mean * 100)} each on average, after costs` : "No closed copies yet"),
+      el("div", "note", st.status === "PASS" ? "This has passed the desk's evidence test." : st.status === "FAIL" ? "This has failed the desk's evidence test: copying these traders lost money after costs." : `Too early to say. The desk's test needs 300 closed copies with a clearly positive average${st.needed ? ` (about ${st.needed} more)` : ""}. Until then a good day is luck as likely as skill.`));
+  }
+  function row(ic, kind, title, sub, amt, amt2, cls, href) {
+    const r = el(href ? "a" : "div", "row"), tx = el("div", "tx"), a = el("div", "amt num " + (cls || ""));
+    if (href) { r.href = href; r.target = "_blank"; r.rel = "noopener"; }
+    tx.append(el("b", "", title), el("span", "", sub)); a.append(amt, el("span", cls || "mut", amt2));
+    r.append(el("div", "ic " + (kind || ""), ic), tx, a); return r;
+  }
+  async function load() { try { draw(await (await fetch("state.json", { cache: "no-store" })).json()); } catch { $("st").textContent = "desk not reachable"; $("dot").className = "dot"; } }
+  async function send(text) {
+    const q = $("q"), b = $("f").querySelector("button"); b.disabled = true;
+    try { const r = await (await fetch("task", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) })).json(); $("reply").textContent = r.reply; $("reply").hidden = false; q.value = ""; $("names").replaceChildren(); }
+    catch { $("reply").textContent = "The desk did not answer. Is the PC on?"; $("reply").hidden = false; }
+    b.disabled = false; load();
+  }
+  $("f").addEventListener("submit", e => { e.preventDefault(); const t = $("q").value.trim(); if (t) send(t); });
+  fetch("names.json").then(r => r.json()).then(n => { names = n; load(); }).catch(() => {});
+  load(); setInterval(load, 2000);
+})();
+</script>
+</body>
+</html>

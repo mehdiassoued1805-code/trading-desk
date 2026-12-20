@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto page guide · how to use every module</title>
+<style>
+/* The user's guide to the Crypto page (/crypto), Dec 7, 2026. Same colours as the page; prints light. Static, no data. */
+:root { --bg: #0c0d0f; --panel: #131417; --line: rgba(255,255,255,.09); --fg: #ecebe6; --muted: #9c9ea3; --faint: #6b6e75; --accent: #e9a23b; --up: #4fd1a0; --down: #e5555f; --cond: "Barlow Condensed", "Arial Narrow", sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 Inter, system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 22px 18px 60px; }
+h1 { font: 700 30px/1.1 var(--cond); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 4px; } h1 b { color: var(--accent); }
+h2 { font: 700 19px var(--cond); letter-spacing: .12em; text-transform: uppercase; margin: 34px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+h3 { font: 700 16px var(--cond); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 6px; } h3 code { color: var(--accent); font: inherit; margin-right: 8px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 12px 0; } nav a { color: var(--accent); text-decoration: none; font: 600 13px var(--cond); letter-spacing: .08em; } nav a:hover { text-decoration: underline; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 12px 14px; margin: 10px 0; }
+.warn { border-color: rgba(233,162,59,.45); } .warn b:first-child { color: var(--accent); }
+.bad { border-color: rgba(229,85,95,.45); }
+.mod { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .mod > div p { margin: 0 0 6px; } .mod small { display: block; font: 600 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mod .full { grid-column: 1 / -1; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 13px; } th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.up { color: var(--up); } .down { color: var(--down); } .muted { color: var(--muted); }
+ol, ul { margin: 4px 0; padding-left: 22px; } li { margin: 3px 0; }
+.check li { list-style: none; margin-left: -18px; } .check li::before { content: "☐ "; color: var(--accent); }
+a { color: var(--accent); }
+@media (max-width: 760px) { .mod { grid-template-columns: 1fr; } }
+@media print { :root { --bg: #fff; --panel: #fff; --fg: #111; --muted: #555; --faint: #777; --line: #ccc; color-scheme: light; } .box { break-inside: avoid; } nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Crypto page <b>·</b> how to use it</h1>
+<p class="sub">Every module on <a href="/crypto">/crypto</a>, what it shows, how to read it, how it helps a daily trade, and the confirmations to look for when price goes up or down. Written 7 December 2026 for this desk. Education only, not financial advice.</p>
+
+<div class="box warn"><b>Read this first.</b> No panel on this page tells you where price goes next. The desk has backtested every crypto idea it built from these panels after costs, and <b>none has passed</b> so far (see <a href="#evidence">what the desk has tested</a>). What the page is good for: knowing the market's <b>condition</b>, placing your <b>stop</b> and <b>size</b>, avoiding <b>bad moments</b> (news, thin books, crowded leverage), and timing an entry you already planned. Use the confirmations below as filters that keep you out of weak trades, not as buy buttons.</div>
+
+<nav aria-label="sections"><a href="#routine">Daily routine</a><a href="#modules">Every module</a><a href="#chart">Chart indicators</a><a href="#long">Confirmations: going up</a><a href="#short">Confirmations: going down</a><a href="#traps">Warning signs</a><a href="#risk">Stop and size</a><a href="#evidence">What the desk has tested</a></nav>
+
+<h2 id="routine">A 10-minute routine before you trade</h2>
+<ol>
+<li><b>MKT</b>: is the whole market up or down today, and is one coin moving alone? A move with the market is easier than a move against it.</li>
+<li><b>REGIME</b>: trend up, trend down or range; high or low volatility. Trend tools (EMA, breakouts) suit trends; RSI and Bollinger bounces suit ranges. High volatility means smaller size.</li>
+<li><b>CAL</b> and <b>RADAR</b>: anything scheduled in the next hours (US data, a big options expiry, an ETF decision)? Don't open a trade just before a known event.</li>
+<li><b>DERIV</b>: funding and open interest. Very high funding means crowded longs; very negative means crowded shorts. Crowds get squeezed.</li>
+<li><b>ORACLE</b>: today's normal range (68% band) and wide range (90% band). Your stop must be outside normal noise; your target should be realistic inside the range.</li>
+<li><b>LIQ</b>: where the big resting orders and the estimated liquidation clusters sit. These are the places where price often moves fast.</li>
+<li><b>CHART</b>: draw your levels, pick the setup. <b>FLOW</b>: wait for the order flow to agree before you enter.</li>
+<li>After the trade: write down what you saw. The desk's journal and the Terminal track your own trades (magic 0) apart from the robots.</li>
+</ol>
+
+<h2 id="modules">Every module</h2>
+
+<div class="box"><h3><code>MKT</code>Market overview</h3><div class="mod">
+<div><small>What it shows</small><p>Total crypto market cap and its 24 h change, BTC and ETH dominance, and the most traded Binance perpetuals with price, 24 h change, volume and funding.</p></div>
+<div><small>How it helps</small><p>Tells you if the move you see is the whole market or one coin. BTC dominance rising while alts fall = money hiding in BTC (risk-off inside crypto). Click BTC, ETH or SOL to chart it.</p></div>
+<div class="full"><small>Trap</small><p>The "annual" funding column is the rate times intervals per year. It is not a yield you can earn.</p></div></div></div>
+
+<div class="box"><h3><code>CHART</code>Charts</h3><div class="mod">
+<div><small>What it shows</small><p>Spot or perpetual candles from seconds to weeks, 16 indicators (see <a href="#chart">chart indicators</a>), drawing tools (lines, ranges, long/short boxes) and price alerts.</p></div>
+<div><small>How it helps</small><p>Your main working space: levels, setup, stop and target. Compare spot with perpetual: when spot leads a rally the buying is real money; when only the perpetual runs, it is leverage.</p></div>
+<div class="full"><small>Trap</small><p>Alerts only tell you; they never trade. Settings and drawings live in this browser only.</p></div></div></div>
+
+<div class="box"><h3><code>FLOW</code>Footprint and tape</h3><div class="mod">
+<div><small>What it shows</small><p>Each bar split by price into "sell × buy" (market sells hitting bids × market buys lifting asks). Δ on top = buys minus sells in the bar. The amber box = the price with the most volume (point of control). Bold numbers = 3:1 diagonal imbalance. Below: CVD (running delta), volume profile with value area, time and sales, large trades (≥ $250K), absorption candidates.</p></div>
+<div><small>How it helps</small><p>Entry timing. At your level, you want to see the aggressive side turn your way: for a long, sell volume dries up and positive Δ bars appear with price holding. A breakout with big positive Δ and rising CVD has real buyers behind it.</p></div>
+<div class="full"><small>Trap</small><p>Trades are kept in memory from when the desk started, so after a restart the window is short. Absorption is a hypothesis: the desk's backtest of absorption entries <b>lost money</b> (5,330 trades). One big print is one order, not a whale's plan.</p></div></div></div>
+
+<div class="box"><h3><code>LIQ</code>Book heatmap and liquidations</h3><div class="mod">
+<div><small>What it shows</small><p>Depth imbalance within ±10/25/50/100 bp of the mid. A heatmap of resting orders every 10 s (navy = thin, yellow/orange = big walls) with a "Book now" ladder (green bids, red asks). Wall candidates. Liquidations the exchange published. A <b>model estimate</b> of where liquidations may sit, from open interest and assumed leverage.</p></div>
+<div><small>How it helps</small><p>Shows where price may stall (persistent walls) and where it may accelerate (thin areas, estimated liquidation clusters). Good for placing a stop just beyond a wall, not right on a round number everyone uses. Heavy liquidations in the last hour = forced selling or buying, usually a bad moment to chase.</p></div>
+<div class="full"><small>Trap</small><p>Walls can be pulled in a second. The liquidation map is an <b>estimate</b>: real traders' leverage is not public. The desk's test of fading a liquidation sweep (exp-av) is negative so far: price tended to keep going, not snap back.</p></div></div></div>
+
+<div class="box"><h3><code>WHALE</code>Big prints and on-chain</h3><div class="mod">
+<div><small>What it shows</small><p>Large trades on Binance perpetuals, Bitcoin mempool transactions and fee levels.</p></div>
+<div><small>How it helps</small><p>Context: a burst of big market sells near your long entry is a reason to wait. High mempool fees = busy network (often during big moves).</p></div>
+<div class="full"><small>Trap</small><p>No wallet names: a transfer is not a trade, and a big print can be many small orders matched at once.</p></div></div></div>
+
+<div class="box"><h3><code>DERIV</code>Perpetuals and futures</h3><div class="mod">
+<div><small>What it shows</small><p>Funding and open interest by venue, open interest over 24 h, funding over 90 days, long/short ratios, taker buy/sell ratio, futures term structure (basis).</p></div>
+<div><small>How it helps</small><p>Who is pushing the move. <b>Price up + OI up</b> = new positions opened into the rise (fresh leverage). <b>Price up + OI down</b> = shorts closing (short squeeze; often fades when it ends). <b>Funding very high</b> = longs pay a lot to stay in: crowded, fragile. Taker ratio above 1 = aggressive buyers bigger.</p></div>
+<div class="full"><small>Trap</small><p>OI in dollars rises when price rises even with no new money; the page shows the change in coins too, which is the honest measure. The desk's "buy when funding is very low" rule (exp-au) did <b>not</b> pass.</p></div></div></div>
+
+<div class="box"><h3><code>OPT</code>Options and volatility</h3><div class="mod">
+<div><small>What it shows</small><p>Deribit options: forward, ATM implied vol, 25Δ risk reversal, put/call open interest, the market's expected move, realised vol, smile, chain, and a 3D vol surface (drag to turn).</p></div>
+<div><small>How it helps</small><p><b>Expected move (1σ)</b> = the range the options market prices to that expiry: a good sanity check for targets. Risk reversal negative = puts cost more than calls (market pays for crash protection); positive = paying for upside. Implied vol far above realised = options expect a storm.</p></div>
+<div class="full"><small>Trap</small><p>Options show what traders pay for protection, not the direction price will take.</p></div></div></div>
+
+<div class="box"><h3><code>RADAR</code>News and narratives</h3><div class="mod">
+<div><small>What it shows</small><p>Headlines from crypto news feeds, tagged (security, ETF, regulation, listing, supply, macro), newest first, with reposts grouped.</p></div>
+<div><small>How it helps</small><p>Explains a sudden move and warns you before you trade into it. A hack or exploit headline on your coin = stay out until it settles.</p></div>
+<div class="full"><small>Trap</small><p>By the time news is in a feed, price usually moved. Don't chase headlines.</p></div></div></div>
+
+<div class="box"><h3><code>CAP</code>Capital flows</h3><div class="mod">
+<div><small>What it shows</small><p>Stablecoin supply (minted minus redeemed: a real flow of dollars into crypto), stablecoins by chain, sector market-cap change in dollars, value locked by chain, protocol fees.</p></div>
+<div><small>How it helps</small><p>The slow background. Stablecoin supply growing for weeks = more dry powder in crypto. Sector bars show which theme is hot today.</p></div>
+<div class="full"><small>Trap</small><p>Sector bars are "change, not flow": mostly price moves, not money in or out.</p></div></div></div>
+
+<div class="box"><h3><code>FUND</code>Fundamentals</h3><div class="mod">
+<div><small>What it shows</small><p>Supply (circulating, total, max), market cap vs fully diluted, all-time high and distance from it, links to the project's own sources.</p></div>
+<div><small>How it helps</small><p>For coins you hold longer: a big gap between market cap and fully diluted value means many tokens still to come to market.</p></div>
+<div class="full"><small>Trap</small><p>Unlock and vesting schedules are paid data and are not shown.</p></div></div></div>
+
+<div class="box"><h3><code>CAL</code>Catalyst calendar</h3><div class="mod">
+<div><small>What it shows</small><p>Scheduled events in UTC: Deribit options expiries (with open interest) and funding times for the next 30 days, US macro releases for the next week.</p></div>
+<div><small>How it helps</small><p>Don't hold a tight-stop trade into a big event. Large expiries (Friday 08:00 UTC) can pin or jerk price around big strikes.</p></div>
+<div class="full"><small>Trap</small><p>Token unlocks and exchange listings are not covered (paid data).</p></div></div></div>
+
+<div class="box"><h3><code>MEM</code>Similar past days</h3><div class="mod">
+<div><small>What it shows</small><p>The 20 past days most like the last full day (by return, trend and volatility), what happened next, compared with all days: % up next day, median next-day return and drawdown.</p></div>
+<div><small>How it helps</small><p>A reality check on your idea: "the last 20 times it looked like this, how bad did the next day's drop get?" Use the median drawdown to think about stop room.</p></div>
+<div class="full"><small>Trap</small><p>20 days is a small sample: "75% up" can easily be luck. It is not a forecast.</p></div></div></div>
+
+<div class="box"><h3><code>REGIME</code>Market regime</h3><div class="mod">
+<div><small>What it shows</small><p>Today's trend (up, down, range) and volatility (high, normal, low) with the history shaded behind price, plus live checks: forced liquidations and thin book.</p></div>
+<div><small>How it helps</small><p>Pick the right kind of trade: follow breakouts in a trend, fade the edges in a range. In high volatility, cut size so the same stop distance risks the same money.</p></div>
+<div class="full"><small>Trap</small><p>The regime is known only after it starts; the first days of a new trend still look like the old regime.</p></div></div></div>
+
+<div class="box"><h3><code>XVEN</code>Cross-venue prices</h3><div class="mod">
+<div><small>What it shows</small><p>The same coin on Binance, Coinbase, Kraken, Bybit, OKX and Hyperliquid, the gap of each to the spot reference, and stablecoin prices in dollars.</p></div>
+<div><small>How it helps</small><p>Coinbase trading above the others (a "Coinbase premium") = US spot buyers are active. A venue far off the others = a local problem there; don't trust its candles.</p></div>
+<div class="full"><small>Trap</small><p>A gap is not free money: fees, transfer time and money already on both sides eat it.</p></div></div></div>
+
+<div class="box"><h3><code>LAB</code>Research lab</h3><div class="mod">
+<div><small>What it shows</small><p>Every crypto idea the desk tested, after costs: trades, mean result, t value, older vs newer half, and the verdict. The pipeline strip counts ideas from registered to real money.</p></div>
+<div><small>How it helps</small><p>Before you trust a pattern, check here whether the desk already tested something like it. "Collecting" rows are still gathering data.</p></div>
+<div class="full"><small>Trap</small><p>Passing needs both halves positive and a strong t; a good-looking average alone means nothing.</p></div></div></div>
+
+<div class="box"><h3><code>ORACLE</code>Forecast baseline</h3><div class="mod">
+<div><small>What it shows</small><p>The 68% and 90% ranges for 1 and 7 days from 30-day volatility, how often price really landed inside them over 2 years, a range fan, and how often the coin went up, stayed flat or went down historically.</p></div>
+<div><small>How it helps</small><p>The best tool here for <b>stops and targets</b>: a stop inside the 1-day 68% band is inside normal noise and will often be hit for nothing. A target beyond the 90% band in a day is a hope, not a plan.</p></div>
+<div class="full"><small>Trap</small><p>No drift is assumed: it says how far, never which way. The up/flat/down bars are history, not odds for tomorrow.</p></div></div></div>
+
+<div class="box"><h3><code>ALPHA</code>Research queue</h3><div class="mod">
+<div><small>What it shows</small><p>Each coin scored against the one rule the desk queues (low funding), with why it is rejected or a candidate and when the signal expires.</p></div>
+<div><small>How it helps</small><p>Shows how the desk logs every signal, taken or not, so results can be checked honestly later.</p></div>
+<div class="full"><small>Trap</small><p>The score is a rank, not a win probability, and the rule behind it did not pass.</p></div></div></div>
+
+<div class="box"><h3><code>AGENT</code> <code>EXEC</code> <code>RISK</code>On the Terminal</h3>
+<p>The agents' work queue, execution and the Risk Manager live on the <a href="/terminal">Terminal</a>. RISK is the one to check daily: desk-wide exposure, daily loss and the halt switch.</p></div>
+
+<h2 id="chart">Chart indicators (CHART, ⚙ settings)</h2>
+<table>
+<thead><tr><th>Indicator</th><th>What it is</th><th>How to use it</th><th>Trap</th></tr></thead>
+<tbody>
+<tr><td><b>SMA / EMA</b></td><td>Average price of the last N bars (EMA weights recent bars more).</td><td>Trend filter: longs only above a rising 20/50 EMA, shorts below a falling one. Pullbacks to the EMA in a trend are common entry areas.</td><td>Lags; whipsaws in a range.</td></tr>
+<tr><td><b>Bollinger</b></td><td>20-bar average ± 2 standard deviations.</td><td>In a range, touches of the outer bands often turn back to the middle. A squeeze (bands very narrow) often comes before a big move.</td><td>In a trend price "walks the band": shorting the upper band loses.</td></tr>
+<tr><td><b>VWAP</b></td><td>Average price weighted by volume since 00:00 UTC.</td><td>The day's fair price. Above VWAP = buyers in control today; reclaiming VWAP after a drop is a common long trigger; losing it, a short trigger.</td><td>Resets at 00:00 UTC; weak early in the day.</td></tr>
+<tr><td><b>Ichimoku</b></td><td>Conversion and base lines, a cloud and a lagging line.</td><td>Price above the cloud and the cloud green = uptrend; the cloud is a support/resistance zone.</td><td>Slow; many lines, easy to see what you want.</td></tr>
+<tr><td><b>Volume profile</b></td><td>Volume traded at each price for the visible bars.</td><td>High-volume prices act as magnets and support/resistance; low-volume gaps get crossed fast.</td><td>Approximate (built from candles).</td></tr>
+<tr><td><b>Volume</b></td><td>Coins traded per bar.</td><td>A breakout on rising volume is stronger than on falling volume.</td><td>Weekend and night volume is naturally low.</td></tr>
+<tr><td><b>RSI</b></td><td>Strength of recent gains vs losses, 0–100.</td><td>In a range: below 30 = stretched down, above 70 = stretched up. In a trend: RSI holding above 40–50 on pullbacks = healthy uptrend. Divergence (price new high, RSI lower high) = momentum fading.</td><td>"Overbought" can stay overbought for days in a strong trend.</td></tr>
+<tr><td><b>MACD</b></td><td>Difference of two EMAs and its signal line.</td><td>Crossing above the signal line / above zero confirms upward momentum; histogram shrinking = momentum fading.</td><td>Late at turns.</td></tr>
+<tr><td><b>Stoch RSI</b></td><td>RSI's position inside its own recent range.</td><td>Fast timing inside a bigger trend: in an uptrend, a cross up from below 20 can time a pullback entry.</td><td>Very noisy alone.</td></tr>
+<tr><td><b>ATR</b></td><td>Average true range: how far price moves in a bar.</td><td><b>Stop placement</b>: keep stops at least 1–1.5 ATR away from entry so normal noise doesn't hit them; size the position from that distance.</td><td>Says nothing about direction.</td></tr>
+<tr><td><b>OBV</b></td><td>Running volume, added on up bars, subtracted on down bars.</td><td>OBV making new highs with price = volume agrees with the rise.</td><td>Crude: a whole bar's volume counts as up or down.</td></tr>
+<tr><td><b>CVD</b></td><td>Running taker buys minus taker sells (perpetual).</td><td>Price up with CVD up = aggressive buyers driving it. Price up with CVD flat or down = passive buying or a squeeze: weaker.</td><td>One venue's view; spot and perp can disagree.</td></tr>
+<tr><td><b>Momentum</b></td><td>Price now minus price N bars ago.</td><td>Above zero and rising = trend speeding up.</td><td>Late.</td></tr>
+<tr><td><b>Open interest</b></td><td>Total open perpetual positions in dollars.</td><td>Read with price (see DERIV): rising OI on a rally = new leverage; falling OI on a rally = short covering.</td><td>Dollar OI rises with price alone.</td></tr>
+<tr><td><b>Funding rate</b></td><td>What longs pay shorts every 8 h (or the reverse).</td><td>Extreme positive = crowded longs at risk of a flush; extreme negative = crowded shorts at risk of a squeeze.</td><td>Can stay extreme for a long time.</td></tr>
+</tbody></table>
+
+<h2 id="long">Confirmations when price is going up (for a long)</h2>
+<p class="muted">Tick what you see. The more boxes, the cleaner the trade. Few boxes = skip it or go smaller. These are filters from common practice, not tested edges.</p>
+<div class="box"><ul class="check">
+<li><b>Trend</b>: REGIME says trend up (or range with price at the bottom); price above a rising 20/50 EMA on your timeframe and the one above it.</li>
+<li><b>Fair price</b>: price above VWAP, or just reclaimed it and held for a few bars.</li>
+<li><b>Real buyers</b>: FLOW shows positive Δ bars and rising CVD on the push; the CHART's CVD agrees.</li>
+<li><b>Spot leads</b>: spot rising at least as fast as the perpetual; XVEN shows Coinbase at or above the others.</li>
+<li><b>Healthy leverage</b>: DERIV open interest rising in coins with funding normal (not extreme). If OI is falling, it is shorts covering: take profits faster.</li>
+<li><b>Room above</b>: no big persistent ask wall just above (LIQ); estimated short-liquidation clusters above can add fuel.</li>
+<li><b>Support below</b>: a bid wall, high-volume price (volume profile) or VWAP under your entry for the stop to hide behind.</li>
+<li><b>Momentum agrees</b>: RSI above 50 and no bearish divergence; MACD above its signal line.</li>
+<li><b>Breakout on volume</b>: if you buy a breakout, volume is higher than the last bars and price closes above the level, not just wicks.</li>
+<li><b>Calendar clear</b>: nothing big on CAL in the next hours; nothing scary on RADAR for your coin.</li>
+<li><b>Market agrees</b>: MKT total cap rising too; BTC not dumping if you trade an alt.</li>
+<li><b>Stop fits</b>: stop beyond 1–1.5 ATR and outside the 1-day 68% ORACLE band edge if you hold for the day; target inside the 90% band.</li>
+</ul></div>
+
+<h2 id="short">Confirmations when price is going down (for a short)</h2>
+<div class="box"><ul class="check">
+<li><b>Trend</b>: REGIME trend down; price below a falling 20/50 EMA.</li>
+<li><b>Fair price</b>: price below VWAP, or rejected from it.</li>
+<li><b>Real sellers</b>: negative Δ bars and falling CVD on the drop.</li>
+<li><b>Spot leads down</b>: spot weaker than the perpetual; Coinbase at a discount.</li>
+<li><b>Leverage</b>: OI rising as price falls = new shorts pressing; funding not deeply negative (crowded shorts squeeze hard).</li>
+<li><b>Room below</b>: no big bid wall just under; estimated long-liquidation clusters below can add fuel.</li>
+<li><b>Resistance above</b>: ask wall, high-volume price or VWAP above your stop.</li>
+<li><b>Momentum agrees</b>: RSI under 50 and no bullish divergence; MACD under its signal line.</li>
+<li><b>Calendar and news</b>: nothing on CAL that could spike price up; check RADAR.</li>
+<li><b>Stop fits</b>: same ATR and ORACLE rules as for a long.</li>
+</ul></div>
+
+<h2 id="traps">Warning signs: the move may be weak or a trap</h2>
+<div class="box bad"><ul>
+<li>Price makes a new high but CVD, RSI or OBV makes a lower high (divergence).</li>
+<li>Rally with <b>falling</b> open interest: shorts closing, not new buyers. It usually stops when they are done.</li>
+<li>Funding very high (or very negative) and still rising: the crowd is all on one side.</li>
+<li>Only the perpetual moves; spot doesn't follow.</li>
+<li>Breakout on low volume, or a wick above the level that closes back below.</li>
+<li>Big liquidations in the last hour (LIQ, REGIME): forced orders, price can snap either way.</li>
+<li>The book within ±25 bp is thin (REGIME "thin"): slippage and stop-runs.</li>
+<li>A large options expiry or macro release within a few hours (CAL).</li>
+<li>A big wall right at your target that keeps refreshing (LIQ heatmap): price may stall before it.</li>
+</ul></div>
+
+<h2 id="risk">Stop and size: where the page helps most</h2>
+<ol>
+<li>Pick the stop from the <b>chart</b> (beyond a level or wall) and check it against <b>ATR</b> and the <b>ORACLE</b> 1-day 68% band: if the stop is tighter than normal noise, either widen it or skip the trade.</li>
+<li>Size from the stop: risk a fixed share of the account per trade (the desk's robots use 1%). Size = money you accept to lose ÷ distance to the stop.</li>
+<li>Target: inside the 90% band for your holding time and before the next big wall.</li>
+<li>In high volatility (REGIME), same rule: the wider stop gives a smaller position automatically.</li>
+<li>Check the Terminal's RISK tab: if the desk's daily loss limit is near, don't add trades.</li>
+</ol>
+
+<h2 id="evidence">What the desk has tested (after costs)</h2>
+<table>
+<thead><tr><th>Idea from these panels</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Order-flow entries on BTC (absorption, divergence, momentum), exp-of</td><td class="down">Lost: absorption on 5-minute bars −1.10R a trade over 5,330 trades; the other variants lost too.</td></tr>
+<tr><td>Buy BTC/ETH/SOL for 24 h after very low funding, exp-au</td><td class="down">Did not pass (BTC +0.15% a trade, t 1.1; SOL about zero).</td></tr>
+<tr><td>Fade an estimated liquidation sweep for 1 h, exp-av</td><td class="muted">Collecting data to 31 Jan 2027; first look negative after fees (ETH and SOL about −0.2% a trade). Running on the MT5 demo.</td></tr>
+<tr><td>Weekly crypto momentum, exp-af</td><td class="muted">+1.25% a week but t 2.5 with survivorship bias: did not pass.</td></tr>
+<tr><td>ORACLE ranges</td><td class="up">Calibrated: the 1-day 90% band held price 89% of the time over 2 years. Use it for stops and size, not direction.</td></tr>
+</tbody></table>
+<p class="muted">Want to know if a confirmation from this guide really helps? Ask for it to be registered and tested like the ones above: rule written first, backtest after costs, then a demo forward test.</p>
+</main>
+</body>
+</html>

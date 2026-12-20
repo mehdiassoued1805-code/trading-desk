@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Desk Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,300;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* The guide to everything on the desk: one card per term, each with a picture. */
+:root { --bg: #07101f; --fg: #eaf3f7; --muted: #9fc6cf; --accent: #46e1e1; --up: #5aebaa; --down: #ff8a7e; --warn: #f2c56b; --violet: #b9a3ff; --line: rgba(160,220,235,.16); color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: transparent; color: var(--fg); font: 16px/1.65 Inter, system-ui, sans-serif; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.page { max-width: 1240px; margin: 0 auto; padding: 22px 16px 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; }
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); } .side { position: static !important; } }
+.side { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; font-size: 14px; }
+.side a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 10px; border-left: 2px solid transparent; }
+.side a:hover { color: var(--fg); background: rgba(70,225,225,.08); }
+.side a.on { color: var(--fg); border-left-color: var(--accent); background: rgba(70,225,225,.1); }
+.side .back { margin-bottom: 10px; font-size: 13px; }
+main { display: grid; gap: 34px; min-width: 0; }
+a { color: var(--accent); }
+h1 { margin: 0; font: italic 300 48px/1.05 Fraunces, Georgia, serif; }
+h2 { margin: 0; font: italic 400 30px/1.2 Fraunces, Georgia, serif; color: #d8eaee; }
+h3 { margin: 0; font: 600 16px/1.3 Inter, sans-serif; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 17px; max-width: 64ch; margin-top: 10px; }
+.quick { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--accent); background: rgba(70,225,225,.08); border: 1px solid rgba(70,225,225,.25); border-radius: 99px; padding: 4px 14px; }
+section { display: grid; gap: 14px; }
+.fut-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: rgba(10,30,48,.55); }
+.fut { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fut th, .fut td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.fut th { color: var(--muted); font-weight: 600; }
+.fut tr:last-child td { border-bottom: 0; }
+.fut code { color: var(--accent); }
+.fut-note { color: var(--muted); margin: 0; max-width: 820px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.card { background: rgba(10,30,48,.55); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); overflow: hidden; display: flex; flex-direction: column; transition: border-color .25s, transform .25s; }
+.card:hover { border-color: rgba(70,225,225,.4); transform: translateY(-2px); }
+.card figure { margin: 0; background: rgba(4,10,20,.55); border-bottom: 1px solid var(--line); padding: 6px 4px 0; }
+.card figure svg { display: block; width: 100%; height: auto; }
+.card .txt { padding: 12px 16px 16px; display: grid; gap: 4px; }
+.card .txt p { color: #d3e3e8; font-size: 15px; }
+.shot { margin: 0; background: rgba(10,30,48,.55); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 10px 16px; color: var(--muted); font-size: 14px; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
+.flow span { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: rgba(10,30,48,.6); }
+.flow i { color: var(--muted); font-style: normal; }
+.note { border-left: 3px solid var(--warn); padding: 10px 14px; color: #ead9b0; background: rgba(242,197,107,.07); border-radius: 0 10px 10px 0; font-size: 15px; }
+.tag { font: 600 11px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.up { color: var(--up); } .down { color: var(--down); } .vi { color: var(--violet); } .ac { color: var(--accent); } .wa { color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="page">
+  <nav class="side" aria-label="Contents">
+    <a class="back" href="./">← Back to the desk</a>
+    <a href="#desk">How the desk works</a><a href="#chart">Reading the chart</a><a href="#indicators">Indicators</a><a href="#structure">Market structure</a>
+    <a href="#levels">Key levels</a><a href="#strategies">The strategies</a><a href="#trade">A trade</a><a href="#grades">Grades and risk</a>
+    <a href="#topdown">Top-down analysis</a><a href="#tools">The desk's tools</a><a href="#futures">Futures</a><a href="#glossary">Glossary</a>
+  </nav>
+  <main>
+    <header>
+      <h1>The Trading Desk guide</h1>
+      <p class="lede">Every term on the desk, one card at a time, each with a picture. The pictures are drawn by the desk's own analysis code on example prices, so swings, zones and indicators look exactly as they do on the real chart. The screenshots are of the real desk.</p>
+      <p class="note" style="margin-top:14px">Paper money only: nothing here places a real order, and nothing here is financial advice. Most people who day trade lose money.</p>
+    </header>
+
+    <section id="desk">
+      <div><span class="tag">1</span><h2>How the desk works</h2><span class="quick">A team of rule-based agents passes each trade along; any of them can stop it.</span></div>
+      <figure class="shot"><img src="img/team.jpg" alt="The Team page: agents as stars, sessions Asia, Europe and US"><figcaption>The Team page. Each star is an agent; bright pulses are real decisions moving through the team.</figcaption></figure>
+      <div class="flow"><span>Market Regime</span><i>→</i><span>Chart Scanner · ATLAS</span><i>→</i><span>Grader · LUMEN</span><i>→</i><span>News check</span><i>→</i><span>Planner · APOLLO</span><i>→</i><span>Risk Manager · HYDRA</span><i>→</i><span>Head Trader</span><i>→</i><span>paper fill</span><i>→</i><span>Coach</span></div>
+      <div class="cards">
+        <article class="card"><div class="txt"><h3>Market Regime</h3><p>Reads the whole market first (in the US, whether SPY is above or below its VWAP) and says which kind of trade fits the day.</p></div></article>
+        <article class="card"><div class="txt"><h3>Chart Scanner · ATLAS</h3><p>Checks every closed 5-minute bar on the watchlist and flags when a strategy's rules are met.</p></div></article>
+        <article class="card"><div class="txt"><h3>Grader · LUMEN</h3><p>Scores each signal on eight checks: grade A, B or C (see <a href="#grades">Grades</a>).</p></div></article>
+        <article class="card"><div class="txt"><h3>News check</h3><p>Holds a trade back near earnings or a scheduled event that could move the price suddenly.</p></div></article>
+        <article class="card"><div class="txt"><h3>Planner · APOLLO</h3><p>Writes the plan: entry, stop, target and when the idea expires. An incomplete plan cannot trade.</p></div></article>
+        <article class="card"><div class="txt"><h3>Risk Manager · HYDRA</h3><p>Holds the hard limits and the final veto. Nothing overrides it.</p></div></article>
+        <article class="card"><div class="txt"><h3>Head Trader</h3><p>A fixed table of rules makes the last call: approve, wait, re-check or reject. It is not an AI.</p></div></article>
+        <article class="card"><div class="txt"><h3>Coach</h3><p>Writes a lesson after every trade and tests rule changes; a change only applies if it beats the current rules on past data.</p></div></article>
+        <article class="card"><div class="txt"><h3>Learner agent</h3><p>Keeps one value for each kind of trade in a book: its method, side and time of day. Every closed trade moves that value a tenth of the way to its result after costs, so recent trades count more. With 8 or more trades, a kind worth &minus;0.15R or less is traded at half size and one worth +0.15R or more at 1.5x. It sizes the practice and Hyperliquid paper books; it never skips a trade and never touches the four official accounts.</p></div></article>
+        <article class="card"><div class="txt"><h3>Council</h3><p>After each daily run the agents vote on the evidence, each by its own fixed rule, and apply what passes without asking anyone. They can suspend a setup whose record is clearly negative, or switch the learner agent off in a book where it did worse than fixed size. They cannot raise a limit, lift a suspension or change the program. The votes are on the Home page and in the Obsidian note Council.</p></div></article>
+        <article class="card"><div class="txt"><h3>Forward lab</h3><p>Every experiment keeps trading on paper on days it has never seen: the session zones on 12 futures, the opening range breakout on Stocks in Play and the daily swing setups. A recorded trade is never changed. Each book is scored with the same gate as the scoreboard, at fixed size and at the learner's sizes, so whether the learning helps is measured too. Home page, Forward lab.</p></div></article>
+        <article class="card"><div class="txt"><h3>Session zones</h3><p>Bands drawn once at a session's open from earlier sessions only: the open plus and minus 1, 2 and 3 sigma, the usual high and low of day, and the prior session's pivot. A seller claims price respects them 89% of the time; random bands of the same width score the same, and no way of trading them has passed the gate. Chart Analysis draws them as a map of the usual range, with the tested rules' simulated trades (after estimated costs) on the chip Zone trades (test).</p></div></article>
+        <article class="card"><div class="txt"><h3>My Practice</h3><p>Your own paper trades, on the same chart as Chart Analysis. Choose long or short and the ticket suggests a stop (just beyond the last swing, never inside one ATR of noise), a target (the first level at least 1.5 risks away, or 2 risks) and a size that loses the same amount whenever the stop is hit. A checklist says what is for and against the trade. "Practise on past bars" hides the newest bars so you can trade the past one bar at a time. Every trade goes in your journal with the warnings it was entered against, so you can see which habits cost you. These are risk rules, not a tested edge.</p></div></article>
+      </div>
+    </section>
+
+    <section id="chart">
+      <div><span class="tag">2</span><h2>Reading the chart</h2><span class="quick">Each candle is one slice of time: where price opened, closed, and how far it went.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="candle"></figure><div class="txt"><h3>Candle</h3><p>The body runs from the open to the close; the wicks show the high and low. <span class="up">Green</span> closed up, <span class="down">red</span> closed down.</p></div></article>
+        <article class="card"><figure data-pic="heikin"></figure><div class="txt"><h3>Heikin-Ashi</h3><p>Smoothed candles that average each bar with the one before. Trends look cleaner, but the prices aren't the exact traded ones.</p></div></article>
+        <article class="card"><figure data-pic="ohlc"></figure><div class="txt"><h3>OHLC bars</h3><p>The same four prices as a candle: a line from low to high, a tick left for the open and right for the close.</p></div></article>
+        <article class="card"><figure data-pic="line"></figure><div class="txt"><h3>Line</h3><p>Only the closing prices joined up: the simplest view of direction.</p></div></article>
+        <article class="card"><figure data-pic="area"></figure><div class="txt"><h3>Area</h3><p>A line chart with the space under it filled, to see the shape of the move.</p></div></article>
+        <article class="card"><figure data-pic="timeframe"></figure><div class="txt"><h3>Timeframe</h3><p>How much time one candle covers, from 5 seconds to 1 month. Higher timeframes show the big picture, lower ones the detail.</p></div></article>
+        <article class="card"><figure data-pic="fivesec"></figure><div class="txt"><h3>5-second bars</h3><p>No free source keeps 5-second history, so today's session shows as 1-minute bars and new 5-second bars build from the live price.</p></div></article>
+        <article class="card"><figure data-pic="volume"></figure><div class="txt"><h3>Volume</h3><p>How many shares traded in each bar. <span class="wa">Gold</span> bars are unusually busy, often where something happened.</p></div></article>
+        <article class="card"><figure data-pic="session"></figure><div class="txt"><h3>Session</h3><p>The exchange's trading hours. The chart's clock is the exchange's own time: New York, London, CET, Tokyo, Hong Kong or Seoul.</p></div></article>
+      </div>
+    </section>
+
+    <section id="indicators">
+      <div><span class="tag">3</span><h2>Indicators</h2><span class="quick">Calculations on past prices, each using only bars that have already closed.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="vwap"></figure><div class="txt"><h3 class="ac">VWAP</h3><p>The average price paid today, weighted by volume. Above it buyers are in control on average, below it sellers.</p></div></article>
+        <article class="card"><figure data-pic="ema9"></figure><div class="txt"><h3 class="wa">EMA 9</h3><p>An average of the last 9 closes, weighted toward the newest: a fast trend line.</p></div></article>
+        <article class="card"><figure data-pic="ema20"></figure><div class="txt"><h3 class="vi">EMA 20</h3><p>The same over 20 closes: slower and smoother. Price above a rising EMA 20 is an uptrend.</p></div></article>
+        <article class="card"><figure data-pic="bollinger"></figure><div class="txt"><h3>Bollinger Bands</h3><p>A 20-bar average with bands 2 standard deviations away. Narrow bands (a squeeze) often come before a big move.</p></div></article>
+        <article class="card"><figure data-pic="rsi"></figure><div class="txt"><h3>RSI 14</h3><p>0 to 100: how strong recent rises were against recent falls. Above 70 is stretched up (overbought), below 30 stretched down (oversold).</p></div></article>
+        <article class="card"><figure data-pic="macd"></figure><div class="txt"><h3>MACD</h3><p>The gap between a fast and a slow average, with a signal line. Growing bars mean momentum is building; shrinking bars mean it's fading.</p></div></article>
+        <article class="card"><figure data-pic="atr"></figure><div class="txt"><h3>ATR 14</h3><p>The size of a typical bar. Stops are sized in ATRs so they fit how much the stock normally moves.</p></div></article>
+        <article class="card"><figure data-pic="adx"></figure><div class="txt"><h3>ADX 14</h3><p>Trend strength, not direction. Above 25 is trending, below 20 is ranging.</p></div></article>
+        <article class="card"><figure data-pic="relvol"></figure><div class="txt"><h3>Relative volume</h3><p>Today's volume against the usual for this time of day. 2x means twice as busy as normal.</p></div></article>
+        <article class="card"><figure data-pic="volz"></figure><div class="txt"><h3>Volume z-score</h3><p>How unusual a bar's volume is. Above 2.5 it's marked gold on the chart.</p></div></article>
+      </div>
+    </section>
+
+    <section id="structure">
+      <div><span class="tag">4</span><h2>Market structure</h2><span class="quick">The pattern of swing highs and lows tells you who is in control, no indicator needed.</span></div>
+      <figure class="shot"><img src="img/chart.jpg" alt="The analysis chart with swings, BOS and CHoCH, zones, key levels and trade boxes"><figcaption>The real analysis chart (JPM, 5 minutes): swing labels, BOS and CHoCH lines, zones, key levels on the right, and the desk's trade boxes.</figcaption></figure>
+      <div class="cards">
+        <article class="card"><figure data-pic="swing"></figure><div class="txt"><h3>Swing high / swing low</h3><p>A bar whose high (or low) is beyond the bars on each side. It only appears once those later bars have closed, so it never looks ahead.</p></div></article>
+        <article class="card"><figure data-pic="hhhl"></figure><div class="txt"><h3><span class="up">HH</span> and <span class="up">HL</span></h3><p>Higher highs and higher lows: each swing above the last. That's an uptrend.</p></div></article>
+        <article class="card"><figure data-pic="lhll"></figure><div class="txt"><h3><span class="down">LH</span> and <span class="down">LL</span></h3><p>Lower highs and lower lows: each swing below the last. That's a downtrend.</p></div></article>
+        <article class="card"><figure data-pic="bos"></figure><div class="txt"><h3>BOS · break of structure</h3><p>A candle closes beyond the last swing in the trend's direction: the trend continues. Solid line.</p></div></article>
+        <article class="card"><figure data-pic="choch"></figure><div class="txt"><h3>CHoCH · change of character</h3><p>The first break against the trend: an early warning it may be turning. Dotted line.</p></div></article>
+        <article class="card"><figure data-pic="demand"></figure><div class="txt"><h3 class="up">Demand zone</h3><p>The last down candle before a strong move up that broke structure. Buyers stepped in there, so price often reacts on a return. Removed once a candle closes below it.</p></div></article>
+        <article class="card"><figure data-pic="supply"></figure><div class="txt"><h3 class="down">Supply zone</h3><p>The last up candle before a strong move down. Sellers stepped in there.</p></div></article>
+        <article class="card"><figure data-pic="fvg"></figure><div class="txt"><h3 class="vi">Fair value gap (FVG)</h3><p>Three candles where the middle one moved so fast the first and third don't overlap. Price often comes back to fill the gap.</p></div></article>
+        <article class="card"><figure data-pic="liquidity"></figure><div class="txt"><h3>Liquidity</h3><p>Where many stop orders sit: just past obvious highs and lows, like equal highs.</p></div></article>
+        <article class="card"><figure data-pic="sweep"></figure><div class="txt"><h3>Liquidity sweep</h3><p>Price pokes through a high or low, sets off those stops, then turns back: a sign the move was a trap.</p></div></article>
+      </div>
+    </section>
+
+    <section id="levels">
+      <div><span class="tag">5</span><h2>Key levels</h2><span class="quick">Prices the market remembers: yesterday's extremes and today's opening range.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="pd"></figure><div class="txt"><h3>PDH · PDL · PDC</h3><p>Prior day's high, low and close. Yesterday's extremes often act as support or resistance today.</p></div></article>
+        <article class="card"><figure data-pic="or"></figure><div class="txt"><h3>Opening range</h3><p>The high and low of the first 15 minutes. Breaking out of it is a classic day-trading signal.</p></div></article>
+        <article class="card"><figure data-pic="dayhl"></figure><div class="txt"><h3>Day high · day low</h3><p>Today's highest and lowest price so far.</p></div></article>
+        <article class="card"><figure data-pic="sr"></figure><div class="txt"><h3>Support · resistance</h3><p>A price where buying (support) or selling (resistance) has stopped the move before.</p></div></article>
+      </div>
+    </section>
+
+    <section id="strategies">
+      <div><span class="tag">6</span><h2>The strategies</h2><span class="quick">Seven published methods, written as exact rules. <span class="up">Green</span> = entry to target, <span class="down">red</span> = entry to stop.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="s_crabel"></figure><div class="txt"><h3>Opening-range breakout</h3><p class="tag">Toby Crabel, 1990</p><p>Buy the first 5-minute close above the open plus its usual "stretch" (sell below the open minus it). Stop at the open, target 2R, out by 15:55.</p></div></article>
+        <article class="card"><figure data-pic="s_vwap"></figure><div class="txt"><h3>VWAP pullback in trend</h3><p class="tag">Brian Shannon, 2023</p><p>VWAP rising for 30 minutes with price above it; price dips to VWAP and closes back above. Stop under the dip, target 2R.</p></div></article>
+        <article class="card"><figure data-pic="s_abcd"></figure><div class="txt"><h3>ABCD pattern</h3><p class="tag">Andrew Aziz, 2016 · long only</p><p>A low (A), a strong push (B), a pullback that holds (C), then buy the break of B (D). Stop below C, target C plus the A-to-B move.</p></div></article>
+        <article class="card"><figure data-pic="s_turtle"></figure><div class="txt"><h3>Turtle Soup</h3><p class="tag">Raschke &amp; Connors, 1995</p><p>A new 20-bar low that fails and closes back above the old low: a liquidity grab. Stop beyond the new low, target 2R.</p></div></article>
+        <article class="card"><figure data-pic="s_grail"></figure><div class="txt"><h3>Holy Grail</h3><p class="tag">Raschke &amp; Connors, 1995</p><p>A strong trend (ADX above 30) pulls back to EMA 20; enter when price turns back. Target the last swing, at least 1R.</p></div></article>
+        <article class="card"><figure data-pic="s_micro"></figure><div class="txt"><h3>Momentum micro pullback</h3><p class="tag">Ross Cameron · long only</p><p>A stock up 3%+ on 2x volume makes a new high, dips 1 to 3 bars, then buy the first close above the prior bar. Target 2R.</p></div></article>
+        <article class="card"><figure data-pic="s_tjr"></figure><div class="txt"><h3>Sweep, BOS, FVG</h3><p class="tag">TJR</p><p>Price sweeps a low, breaks structure with a strong candle, then buy the pullback into the FVG it left. Target the next liquidity, at least 1.5R.</p></div></article>
+      </div>
+    </section>
+
+    <section id="trade">
+      <div><span class="tag">7</span><h2>A trade, start to finish</h2><span class="quick">Signal, entry, stop and target are all set before the trade starts.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="signal"></figure><div class="txt"><h3>Signal</h3><p>All of a strategy's rules are met on a closed bar.</p></div></article>
+        <article class="card"><figure data-pic="entry"></figure><div class="txt"><h3>Entry</h3><p>Where the paper trade starts: the next bar's open plus a small slippage.</p></div></article>
+        <article class="card"><figure data-pic="stop"></figure><div class="txt"><h3>Stop (stop loss)</h3><p>Where the trade closes at a loss if the idea was wrong. Set first, never moved further away.</p></div></article>
+        <article class="card"><figure data-pic="target"></figure><div class="txt"><h3>Target (take profit)</h3><p>Where the trade closes at a profit.</p></div></article>
+        <article class="card"><figure data-pic="r"></figure><div class="txt"><h3>R</h3><p>One unit of risk: entry to stop. +2R made twice what was risked; −1R lost the planned amount.</p></div></article>
+        <article class="card"><figure data-pic="rr"></figure><div class="txt"><h3>Reward to risk</h3><p>How far the target is compared with the stop. The desk needs at least 1.5R.</p></div></article>
+        <article class="card"><figure data-pic="tradebox"></figure><div class="txt"><h3>Trade box</h3><p>Every desk trade on the chart: <span class="up">green</span> from entry to target, <span class="down">red</span> from entry to stop, from entry to exit.</p></div></article>
+        <article class="card"><figure data-pic="longshort"></figure><div class="txt"><h3>Long · short</h3><p>Long (BUY) profits if price rises. Short (SELL) profits if it falls.</p></div></article>
+        <article class="card"><figure data-pic="flat"></figure><div class="txt"><h3>Flat by 15:55</h3><p>Day trades always close before the session ends. Nothing is held overnight.</p></div></article>
+      </div>
+      <figure class="shot"><img src="img/reasons.jpg" alt="The list of the desk's trades with why each one entered"><figcaption>Under the chart: why the desk entered each trade, read from the chart at the entry bar, with what was for it and against it.</figcaption></figure>
+    </section>
+
+    <section id="grades">
+      <div><span class="tag">8</span><h2>Grades and risk</h2><span class="quick">Eight checks grade a signal; hard limits cap the damage.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="hard"></figure><div class="txt"><h3>Hard checks</h3><p>Matches the strategy · structure agrees with VWAP · at least 1.5R · fresh, clean data. All four must pass.</p></div></article>
+        <article class="card"><figure data-pic="soft"></figure><div class="txt"><h3>Soft checks</h3><p>The market confirms · volume above normal · stop between 0.25 and 4 ATR · past results for this setup.</p></div></article>
+        <article class="card"><figure data-pic="gradeA"></figure><div class="txt"><h3>Grade A</h3><p>All hard checks and at least 3 of 4 soft checks.</p></div></article>
+        <article class="card"><figure data-pic="gradeB"></figure><div class="txt"><h3>Grade B</h3><p>All hard checks and exactly 2 soft checks.</p></div></article>
+        <article class="card"><figure data-pic="gradeC"></figure><div class="txt"><h3>Grade C</h3><p>Everything else. A grade counts passed checks; it is not a chance of winning.</p></div></article>
+        <article class="card"><figure data-pic="l_risk"></figure><div class="txt"><h3>1% per trade</h3><p>A trade may lose at most 1% of the account if its stop is hit.</p></div></article>
+        <article class="card"><figure data-pic="l_daily"></figure><div class="txt"><h3>−3% a day</h3><p>Trading stops for the day after a 3% loss, open trades included.</p></div></article>
+        <article class="card"><figure data-pic="l_open"></figure><div class="txt"><h3>3 open trades</h3><p>At most 3 at once, 2 in companies that move together, and no adding to a held stock.</p></div></article>
+        <article class="card"><figure data-pic="l_streak"></figure><div class="txt"><h3>3 losses in a row</h3><p>Trading stops after three straight losers.</p></div></article>
+        <article class="card"><figure data-pic="l_fresh"></figure><div class="txt"><h3>Fresh data only</h3><p>No new trade on data over 30 minutes old, or when the market is closed.</p></div></article>
+      </div>
+    </section>
+
+    <section id="topdown">
+      <div><span class="tag">9</span><h2>Top-down analysis</h2><span class="quick">Read the trend high, time the entry low, and trade only when they agree.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="topdown"></figure><div class="txt"><h3>Multi-timeframe analysis</h3><p>The higher timeframe sets the direction, the middle one shows the setup, the lower one times the entry. Too many timeframes confuse, so the desk uses five.</p></div></article>
+        <article class="card"><figure data-pic="trend_tf"></figure><div class="txt"><h3>1D bias · 1h trend · 15m setup · 5m entry · 1m trigger</h3><p>Each row runs the same structure rule. When 1h, 15m and 5m agree, the panel says so; when they don't, there's no clear direction.</p></div></article>
+      </div>
+      <figure class="shot"><img src="img/topdown.jpg" alt="The Top-down panel and the signals table"><figcaption>The real Top-down panel (JPM): the daily, 1h and 15m are up but 5m and 1m turned down, so they disagree.</figcaption></figure>
+    </section>
+
+    <section id="tools">
+      <div><span class="tag">10</span><h2>The desk's tools</h2><span class="quick">Where the analysis lives on the Chart Analysis page.</span></div>
+      <figure class="shot"><img src="img/replay.jpg" alt="Chart controls with the Replay source and the as-of slider"><figcaption><b>Sources:</b> Real time (Yahoo through your desk, every 5 seconds, 5s to 1M), Replay (past sessions with an as-of slider) and Live · Liquid (on claude.ai).</figcaption></figure>
+      <figure class="shot"><img src="img/signals.jpg" alt="Strategy signals table, Chart read and the Time Machine odds"><figcaption><b>Strategy signals</b> (every place a strategy fired, with its outcome), the <b>Chart read</b> summary, and the <b>Time Machine</b>, which replays a signal 10,000 times from the stock's own past days. A simulation, not a prediction.</figcaption></figure>
+      <div class="cards">
+        <article class="card"><div class="txt"><h3>Backtest</h3><p>Testing a strategy's rules on past data. Good past results don't promise future ones.</p></div></article>
+        <article class="card"><div class="txt"><h3>Paper books</h3><p>Pretend accounts (Crabel, TJR, Europe, Asia, Practice) that record every trade: the source of the trade boxes and reasons.</p></div></article>
+        <article class="card"><div class="txt"><h3>Kronos</h3><p>An open-source AI price model the desk tested. It did worse than always guessing "up", so it's research only.</p></div></article>
+      </div>
+    </section>
+
+    <section id="futures">
+      <div><span class="tag">11</span><h2>Futures</h2><span class="quick">Every futures market on the desk, with its real contract name.</span></div>
+      <p class="fut-note"><b>Chart Analysis</b> → Real time → <b>Futures</b> shows the real exchange contracts (front month, about 10 minutes delayed). The <b>Hyperliquid</b> paper books trade perpetual contracts that track the same markets: they follow the price but are not the exchange contract, and can drift from it.</p>
+      <div class="fut-wrap"><table class="fut">
+        <thead><tr><th>Real name</th><th>Exchange</th><th>Chart symbol</th><th>Hyperliquid paper book</th></tr></thead>
+        <tbody>
+          <tr><td><b>E-mini S&amp;P 500</b></td><td>CME</td><td><code>ES=F</code></td><td><code>xyz:SP500</code></td></tr>
+          <tr><td><b>E-mini Nasdaq-100</b></td><td>CME</td><td><code>NQ=F</code></td><td><code>xyz:XYZ100</code></td></tr>
+          <tr><td><b>E-mini Dow Jones ($5)</b></td><td>CBOT</td><td><code>YM=F</code></td><td>—</td></tr>
+          <tr><td><b>E-mini Russell 2000</b></td><td>CME</td><td><code>RTY=F</code></td><td>—</td></tr>
+          <tr><td><b>Nikkei 225 (dollar)</b></td><td>CME</td><td><code>NKD=F</code></td><td><code>xyz:JP225</code></td></tr>
+          <tr><td><b>Gold (XAU/USD)</b></td><td>COMEX</td><td><code>GC=F</code></td><td><code>xyz:GOLD</code></td></tr>
+          <tr><td><b>Silver (XAG/USD)</b></td><td>COMEX</td><td><code>SI=F</code></td><td><code>xyz:SILVER</code></td></tr>
+          <tr><td><b>Platinum</b></td><td>NYMEX</td><td><code>PL=F</code></td><td><code>xyz:PLATINUM</code></td></tr>
+          <tr><td><b>Copper</b></td><td>COMEX</td><td><code>HG=F</code></td><td><code>xyz:COPPER</code></td></tr>
+          <tr><td><b>Crude Oil WTI</b></td><td>NYMEX</td><td><code>CL=F</code></td><td><code>xyz:CL</code></td></tr>
+          <tr><td><b>Brent Crude Oil</b></td><td>NYMEX</td><td><code>BZ=F</code></td><td><code>xyz:BRENTOIL</code></td></tr>
+          <tr><td><b>Henry Hub Natural Gas</b></td><td>NYMEX</td><td><code>NG=F</code></td><td><code>xyz:NATGAS</code></td></tr>
+          <tr><td><b>Euro FX (EUR/USD)</b></td><td>CME</td><td><code>6E=F</code></td><td><code>xyz:EUR</code></td></tr>
+          <tr><td><b>Japanese Yen (JPY/USD)</b></td><td>CME</td><td><code>6J=F</code></td><td><code>xyz:JPY</code></td></tr>
+          <tr><td><b>British Pound (GBP/USD)</b></td><td>CME</td><td><code>6B=F</code></td><td>—</td></tr>
+          <tr><td><b>10-Year U.S. Treasury Note</b></td><td>CBOT</td><td><code>ZN=F</code></td><td>—</td></tr>
+          <tr><td><b>Bitcoin</b></td><td>CME</td><td><code>BTC=F</code></td><td><code>BTC</code></td></tr>
+          <tr><td><b>Ether</b></td><td>CME</td><td><code>ETH=F</code></td><td><code>ETH</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="fut-note">Yen futures are quoted as dollars per yen (0.0063), the opposite of USD/JPY (159). A dash means the desk only charts that market and does not paper-trade it.</p>
+    </section>
+
+    <section id="glossary">
+      <div><span class="tag">12</span><h2>Glossary</h2><span class="quick">The rest of the words you'll meet, short.</span></div>
+      <div class="cards">
+        <article class="card"><figure data-pic="breakout"></figure><div class="txt"><h3>Breakout</h3><p>Price closing beyond a level it couldn't pass before.</p></div></article>
+        <article class="card"><figure data-pic="pullback"></figure><div class="txt"><h3>Pullback</h3><p>A short move against the trend before it carries on.</p></div></article>
+        <article class="card"><figure data-pic="counter"></figure><div class="txt"><h3>Counter-trend</h3><p>A trade against the current structure. Riskier.</p></div></article>
+        <article class="card"><figure data-pic="gap"></figure><div class="txt"><h3>Gap</h3><p>A session opening far from the previous close.</p></div></article>
+        <article class="card"><figure data-pic="drawdown"></figure><div class="txt"><h3>Drawdown</h3><p>How far the account fell from its peak.</p></div></article>
+        <article class="card"><div class="txt"><h3>Win rate · expectancy · profit factor</h3><p>Share of winning trades · average result per trade · money won divided by money lost (above 1 makes money). A low win rate can still pay if winners are bigger.</p></div></article>
+        <article class="card"><div class="txt"><h3>Slippage · spread</h3><p>The difference between the price you wanted and the one you got · the gap between the best buy and sell price.</p></div></article>
+        <article class="card"><div class="txt"><h3>Overbought · oversold</h3><p>RSI above 70 or below 30: the move is stretched and may pause.</p></div></article>
+        <article class="card"><div class="txt"><h3>Bias</h3><p>The direction you expect, taken from the higher timeframe.</p></div></article>
+      </div>
+      <p class="note">Every number on this desk comes from paper trading on free, delayed data. Use it to learn, not as advice.</p>
+    </section>
+  </main>
+</div>
+<script src="space.js"></script>
+<script>Space.start(document.getElementById("sky"));</script>
+<script src="engine/core.js"></script>
+<script src="engine/indicators.js"></script>
+<script src="engine/structure.js"></script>
+<script src="guidepics.js"></script>
+<script>
+// Highlight the section in view in the side contents.
+const links = [...document.querySelectorAll(".side a[href^='#']")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll("main section").forEach(s => io.observe(s));
+</script>
+<script src="sitenav.js"></script>
+</body>
+</html>

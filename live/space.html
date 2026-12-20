@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,300;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* The desk as a night sky. Agents sit in the middle; bright pulses are recorded decisions. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07101f; color: #eaf3f7; font: 14px/1.45 Inter, system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+:root { --ease: cubic-bezier(.2, .8, .2, 1); }
+.brand, .count, .hint { animation: rise .9s var(--ease) both; } .count { animation-delay: .12s; } .hint { animation-delay: .5s; }
+nav { animation: fade 1s ease .25s both; } /* nav is placed with transform, so it only fades */
+.brand { position: fixed; left: 28px; top: 22px; font: italic 300 30px/1 Fraunces, Georgia, serif; letter-spacing: .02em; }
+.brand small { display: block; font: 500 10px Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #9fc6cf; margin-top: 7px; }
+.count { position: fixed; right: 28px; top: 24px; text-align: right; font-size: 13px; color: #cfe3e8; font-variant-numeric: tabular-nums; }
+.count b { font-weight: 600; color: #fff; }
+nav { position: fixed; left: 26px; top: 50%; transform: translateY(-50%); display: grid; gap: 14px; }
+nav a { display: flex; align-items: center; gap: 12px; color: #eaf3f7; text-decoration: none; font: italic 400 16px Fraunces, Georgia, serif; opacity: .82; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+nav a:hover, nav a:focus-visible { opacity: 1; transform: translateX(5px); }
+nav i { width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.7); border-radius: 50%; display: grid; place-items: center; font: 500 12px Inter, sans-serif; transition: background .25s; }
+nav a:hover i { background: rgba(255,255,255,.16); }
+.sessions { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 22px; font-size: 12.5px; color: #cfe3e8; white-space: nowrap; }
+.sessions span { display: flex; align-items: center; gap: 7px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); }
+.dot.on { background: #46e1e1; box-shadow: 0 0 10px #46e1e1; animation: p 1.8s infinite; }
+.hint { position: fixed; right: 28px; bottom: 24px; font-size: 11.5px; color: #9fc6cf; max-width: 250px; text-align: right; }
+.bubble { position: fixed; max-width: 230px; padding: 7px 11px; border-radius: 10px; font-size: 12px; line-height: 1.35; background: rgba(9,26,42,.8); border: 1px solid rgba(160,220,235,.3); backdrop-filter: blur(6px); pointer-events: none; opacity: 0; transform: translate(-50%, 8px) scale(.96); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.bubble.show { opacity: 1; transform: translate(-50%, 0); }
+.card { position: fixed; right: 28px; top: 50%; width: 270px; padding: 16px 18px; border-radius: 14px; background: rgba(9,26,42,.72); border: 1px solid rgba(160,220,235,.25); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transform: translate(14px, -50%); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.card.show { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.card h2 { margin: 0; font: italic 400 22px Fraunces, Georgia, serif; }
+.card p { margin: 6px 0 0; color: #cfe3e8; font-size: 13px; }
+.card small { color: #9fc6cf; }
+.card ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; max-height: 46vh; overflow-y: auto; font-size: 11.5px; color: #9fc6cf; }
+.card ul:empty { display: none; } .card li a { color: #eaf3f7; text-decoration: none; } .card li a:hover { text-decoration: underline; }
+/* Quant look (Terminal Style "quant"): a big count, and cards tied to the sphere by lines drawn on the canvas. */
+.q-hero, .q-cards { display: none; }
+[data-theme="quant"] .count { display: none; }
+[data-theme="quant"] .q-hero { display: grid; position: fixed; left: 28px; top: 96px; animation: rise .9s var(--ease) .12s both; }
+.q-hero small { font: 600 11px "Barlow Condensed", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #e9a23b; display: flex; align-items: center; gap: 8px; }
+.q-hero small::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #e9a23b; box-shadow: 0 0 8px #e9a23b; }
+.q-hero b { font: 800 64px/1 Inter, sans-serif; letter-spacing: -.04em; color: #ecebe6; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.q-hero span { font-size: 12.5px; color: #9c9ea3; margin-top: 6px; }
+[data-theme="quant"] .q-cards { display: grid; gap: 14px; position: fixed; top: 50%; transform: translateY(-50%); width: 168px; animation: fade 1s ease .3s both; }
+.q-cards.l { left: 214px; } .q-cards.r { right: 28px; }
+.q-card { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: rgba(19,20,23,.92); border: 1px solid rgba(255,255,255,.09); border-radius: 4px; color: #ecebe6; text-decoration: none; font-size: 12.5px; transition: border-color .3s; }
+[data-theme="quant"] a.q-card { color: #ecebe6 !important; }
+a.q-card:hover, .q-card.live { border-color: rgba(233,162,59,.6); }
+.q-card i { width: 6px; height: 6px; border-radius: 50%; background: #5f6268; flex: none; } .q-card.on i { background: #e9a23b; box-shadow: 0 0 8px #e9a23b; }
+.q-card span { flex: 1; } .q-card small { display: block; color: #5f6268; font-size: 10.5px; }
+.q-card b { font: 800 15px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.q-card.red b { color: #e5555f; } .q-card.green b { color: #4fd1a0; }
+[data-theme="quant"] .card { z-index: 2; }
+@media (max-width: 1180px) { [data-theme="quant"] .q-cards { display: none; } }
+@keyframes p { 50% { opacity: .4; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+@media (max-width: 1250px) { nav.sitenav.float { top: 82px; } } /* a narrow window: the menu bar clears the title */
+@media (max-width: 760px) {
+  .brand { left: 16px; top: 16px; font-size: 24px; } .count { right: 16px; top: 18px; font-size: 12px; }
+  nav { top: auto; bottom: 62px; left: 0; right: 0; transform: none; display: flex; justify-content: center; gap: 16px; } nav a span { display: none; }
+  .hint { display: none; } .sessions { bottom: 20px; gap: 14px; font-size: 11.5px; } .card { left: 16px; right: 16px; width: auto; top: auto; bottom: 110px; transform: translateY(12px); } .card.show { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dot.on, .brand, .count, .hint, nav { animation: none; } nav a, .bubble, .card { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="brand">Trading Desk<small>Paper only</small></div>
+<div class="count"><b id="n-dec">0</b> decisions · <b id="n-fill">0</b> fills<br><span id="status">Connecting</span></div>
+<nav aria-label="Main">
+  <a href="/hub"><i>$</i><span>Money</span></a>
+  <a href="/details"><i>≡</i><span>All the details</span></a>
+  <a href="/app/"><i>~</i><span>Charts</span></a>
+</nav>
+<div class="q-hero"><small>Desk brain</small><b id="q-big">0</b><span>decisions recorded · <span id="q-fill">0</span> fills · <span id="q-status">Connecting</span></span></div>
+<div class="q-cards l" id="q-left" aria-label="Sessions">
+  <a class="q-card" id="q-asia" href="/session?id=asia"><i></i><span>Asia<small>closed</small></span><b>0</b></a>
+  <a class="q-card" id="q-europe" href="/session?id=europe"><i></i><span>Europe<small>closed</small></span><b>0</b></a>
+  <a class="q-card" id="q-us" href="/session?id=us"><i></i><span>US<small>closed</small></span><b>0</b></a>
+</div>
+<div class="q-cards r" id="q-right" aria-label="What happened to the decisions">
+  <div class="q-card" id="q-approved"><i></i><span>Approved</span><b>0</b></div>
+  <div class="q-card red" id="q-vetoed"><i></i><span>Vetoed by HYDRA</span><b>0</b></div>
+  <div class="q-card" id="q-filled"><i></i><span>Filled</span><b>0</b></div>
+  <div class="q-card green" id="q-closed"><i></i><span>Closed</span><b>0</b></div>
+</div>
+<div class="hint">Bright pulses are real decisions moving through the team. Click a session to open it, or an agent to see its work.</div>
+<div class="card" id="card"><h2 id="c-name"></h2><small id="c-role"></small><p id="c-text"></p><ul id="c-list"></ul></div>
+<script src="/app/sitenav.js"></script>
+<script src="space.js"></script>
+<script>
+const $ = id => document.getElementById(id), sky = Space.start($("sky")), still = Space.still;
+sky.ownSphere = true; // this page draws the sphere itself, around the Head Trader
+const ROUTE = ["regime", "scanner", "news", "timer", "exit", "risk", "head", "coach"];
+// The Head Trader sits in the middle; the others circle it in work order.
+// Wire (News Monitor) sits in the ring beside News but is not on the decision path: it only reports.
+const ring = ["regime", "scanner", "news", "wire", "timemachine", "timer", "exit", "risk", "coach"];
+const A = Object.fromEntries(["head", ...ring].map((id, i) => [id, { id, i, x: 0, y: 0, glow: 0, hv: 0, name: id, role: "", detail: "waiting", last: null, bubble: null, until: 0 }]));
+const SHORT = { head: "Head Trader", regime: "Regime", scanner: "ATLAS", news: "News", wire: "Wire", timemachine: "Time Machine", timer: "Entry", exit: "Exit", risk: "HYDRA", coach: "Coach" };
+let wireNow = null, wireSaid = "";
+const pulses = [], queue = [], rings = [], seen = new Set(), orbit = {};
+let first = true, hover = null, picked = null;
+const smooth = f => f * f * (3 - 2 * f); // starts and stops gently
+
+function place(w, h, t) {
+  const small = w < 760, cx = small ? w / 2 : w * .54, cy = h * (small ? .44 : .5), rx = Math.min(w * (small ? .39 : .27), 400), ry = Math.min(h * (small ? .27 : .31), 270), turn = still ? 0 : t * .035;
+  Object.assign(orbit, { cx, cy, rx, ry });
+  A.head.x = cx + (still ? 0 : Math.sin(t * .4) * 7); A.head.y = cy + (still ? 0 : Math.cos(t * .33) * 6);
+  ring.forEach((id, k) => {
+    const a = k / ring.length * Math.PI * 2 + turn - 1.57, wob = still ? 0 : Math.sin(t * .5 + k * 1.9) * 12;
+    A[id].x = cx + Math.cos(a) * (rx + wob); A[id].y = cy + Math.sin(a) * (ry + wob * .6);
+  });
+}
+function sparkle(g, x, y, r, color) {
+  const glow = g.createRadialGradient(x, y, 0, x, y, r * 3.6);
+  glow.addColorStop(0, "rgba(255,255,255,.95)"); glow.addColorStop(.2, color.replace("1)", ".6)")); glow.addColorStop(1, color.replace("1)", "0)"));
+  g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 3.6, 0, 6.3); g.fill();
+}
+// Quant look: the Head Trader inside a slowly turning sphere of dots (the desk's "brain"), amber agents, cards tied to it.
+const quant = () => document.documentElement.dataset.theme === "quant";
+let brainGlow = 0;
+function brain(g, cx, cy, R, t) {
+  const halo = g.createRadialGradient(cx, cy, R * .1, cx, cy, R * 1.5);
+  halo.addColorStop(0, `rgba(233,162,59,${.07 + brainGlow * .08})`); halo.addColorStop(1, "rgba(233,162,59,0)");
+  g.fillStyle = halo; g.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
+  Space.sphere(g, cx, cy, R, t);
+}
+// A card's anchor (the edge facing the sphere) and a soft line from it to the sphere's rim, with a dot riding it while live.
+function tie(g, el, side, cx, cy, R, t, live) {
+  const b = el.getBoundingClientRect(); if (!b.width) return;
+  const ax = side < 0 ? b.right : b.left, ay = b.top + b.height / 2, d = Math.hypot(ax - cx, ay - cy), ex = cx + (ax - cx) / d * R, ey = cy + (ay - cy) / d * R;
+  const mx = (ax + ex) / 2, q = [ax, ay, mx, ay, mx, ey, ex, ey];
+  g.strokeStyle = `rgba(233,162,59,${live ? .45 : .16})`; g.lineWidth = 1; g.beginPath(); g.moveTo(q[0], q[1]); g.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); g.stroke();
+  g.fillStyle = live ? "#e9a23b" : "rgba(233,162,59,.5)"; g.beginPath(); g.arc(ax, ay, 2.4, 0, 6.3); g.fill();
+  if (live && !still) { const f = (t * .35 + ay * .003) % 1, u = 1 - f, px = u ** 3 * q[0] + 3 * u * u * f * q[2] + 3 * u * f * f * q[4] + f ** 3 * q[6], py = u ** 3 * q[1] + 3 * u * u * f * q[3] + 3 * u * f * f * q[5] + f ** 3 * q[7];
+    sparkle(g, px, py, 2.2, "rgba(233,162,59,1)"); }
+}
+// The three sessions sit around the team, each tied to the Head Trader by a soft curve.
+const S = { asia: { id: "asia", name: "Asia", x: 0, y: 0, open: false, glow: 0, hv: 0 }, europe: { id: "europe", name: "Europe", x: 0, y: 0, open: false, glow: 0, hv: 0 }, us: { id: "us", name: "US", x: 0, y: 0, open: false, glow: 0, hv: 0 } };
+function placeSessions(w, h, t) {
+  const c = A.head, small = w < 760, rx = Math.min(w * (small ? .39 : .27), 400), ry = Math.min(h * (small ? .27 : .31), 270), clampX = v => Math.max(52, Math.min(w - 52, v));
+  const bob = k => (still ? 0 : Math.sin(t * .3 + k) * 6), top = w < 1250 ? 160 : 128; // below the menu bar, which sits lower in a narrow window
+  S.asia.x = clampX(c.x - rx * 1.35); S.asia.y = Math.max(top, c.y - ry * 1.22) + bob(1);
+  S.europe.x = clampX(c.x + rx * 1.35); S.europe.y = Math.max(top, c.y - ry * 1.22) + bob(2);
+  S.us.x = c.x; S.us.y = Math.min(h - (small ? 118 : 50), c.y + ry * 1.32) + bob(3);
+}
+function drawSessions(g, t, dt) {
+  const c = A.head;
+  for (const s of Object.values(S)) {
+    s.glow = Math.max(0, s.glow - dt * .6);
+    const mx = (s.x + c.x) / 2 + (s.y - c.y) * .16, my = (s.y + c.y) / 2 - (s.x - c.x) * .16;
+    g.strokeStyle = `rgba(150,230,235,${s.open ? .3 + s.glow * .5 : .12 + s.glow * .4})`; g.lineWidth = 1.2 + s.glow;
+    g.beginPath(); g.moveTo(s.x, s.y); g.quadraticCurveTo(mx, my, c.x, c.y); g.stroke();
+    if (s.open && !still) { const f = (t * .18 + s.x * .001) % 1, q = 1 - f, px = q * q * s.x + 2 * q * f * mx + f * f * c.x, py = q * q * s.y + 2 * q * f * my + f * f * c.y; g.fillStyle = "rgba(190,245,245,.75)"; g.beginPath(); g.arc(px, py, 1.7, 0, 6.3); g.fill(); }
+    const r = 15 + s.glow * 5 + s.hv * 3;
+    sparkle(g, s.x, s.y, r, s.open ? "rgba(90,235,225,1)" : "rgba(135,160,200,1)");
+    g.fillStyle = "#fff"; g.font = "italic 400 16px Fraunces, Georgia, serif"; g.textAlign = "center"; g.fillText(s.name, s.x, s.y + r + 28);
+    g.fillStyle = "rgba(200,225,232,.85)"; g.font = "11px Inter, sans-serif"; g.fillText(s.open ? "open" : "closed", s.x, s.y + r + 43);
+  }
+}
+sky.onFrame = (g, w, h, t, dt) => {
+  place(w, h, t); placeSessions(w, h, t);
+  const settle = 1 - Math.exp(-dt * 12); // hover grows and shrinks instead of jumping
+  for (const n of [...Object.values(S), ...Object.values(A)]) n.hv += ((n === hover ? 1 : 0) - n.hv) * (still ? 1 : settle);
+  // The ring the team circles on, barely there.
+  const Q = quant(), R = Math.min(orbit.rx, orbit.ry) * .62 * (1 + brainGlow * .03);
+  if (Q) {
+    brainGlow = Math.max(0, brainGlow - dt * .7);
+    // A faint web between the agents (as on the Terminal's map), and each agent tied to the sphere.
+    const all = Object.values(A); g.lineWidth = 1;
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { g.strokeStyle = "rgba(233,162,59,.035)"; g.beginPath(); g.moveTo(all[i].x, all[i].y); g.lineTo(all[j].x, all[j].y); g.stroke(); }
+    brain(g, A.head.x, A.head.y, R, t);
+    for (const a of all) if (a.id !== "head") { const d = Math.hypot(a.x - A.head.x, a.y - A.head.y); g.strokeStyle = `rgba(233,162,59,${.1 + a.glow * .4})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(A.head.x + (a.x - A.head.x) / d * R, A.head.y + (a.y - A.head.y) / d * R); g.stroke(); }
+    for (const k of Object.keys(S)) tie(g, $(`q-${k}`), -1, A.head.x, A.head.y, R, t, S[k].open || S[k].glow > .05);
+    for (const k of ["approved", "vetoed", "filled", "closed"]) tie(g, $(`q-${k}`), 1, A.head.x, A.head.y, R, t, false);
+    for (const s of Object.values(S)) s.glow = Math.max(0, s.glow - dt * .6);
+  } else {
+    g.strokeStyle = "rgba(150,230,235,.09)"; g.lineWidth = 1; g.setLineDash([2, 9]); g.beginPath(); g.ellipse(orbit.cx, orbit.cy, orbit.rx, orbit.ry, 0, 0, 6.3); g.stroke(); g.setLineDash([]);
+    drawSessions(g, t, dt);
+  }
+  for (const p of pulses) {
+    p.f += dt / (still ? .02 : .72);
+    const a = A[p.path[p.k]], b = A[p.path[p.k + 1]];
+    if (!b) continue;
+    const f = smooth(Math.min(1, p.f)), f0 = smooth(Math.max(0, Math.min(1, p.f) - .3)), x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f, x0 = a.x + (b.x - a.x) * f0, y0 = a.y + (b.y - a.y) * f0;
+    const tail = g.createLinearGradient(x0, y0, x, y);
+    tail.addColorStop(0, p.color.replace("1)", "0)")); tail.addColorStop(1, p.color);
+    g.strokeStyle = tail; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
+    sparkle(g, x, y, 3.2, p.color);
+    if (p.f >= 1) { p.k++; p.f = 0; b.glow = 1; if (b.id === "head") brainGlow = 1; if (!still) rings.push({ at: b, color: p.color, age: 0 }); if (p.k === p.path.length - 1) { say(b, p.text); b.tint = p.color; } }
+  }
+  for (let i = pulses.length - 1; i >= 0; i--) if (pulses[i].k >= pulses[i].path.length - 1) pulses.splice(i, 1);
+  // A ripple where a decision lands. It follows its agent, which keeps moving.
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const q = rings[i], f = (q.age += dt) / .9;
+    if (f >= 1) { rings.splice(i, 1); continue; }
+    g.strokeStyle = q.color.replace("1)", `${(1 - f) * .55})`); g.lineWidth = 1.5; g.beginPath(); g.arc(q.at.x, q.at.y, 10 + 34 * (1 - (1 - f) ** 3), 0, 6.3); g.stroke();
+  }
+  for (const a of Object.values(A)) {
+    a.glow = Math.max(0, a.glow - dt * .8);
+    const main = a.id === "head", r = (main ? 13 : 9) + a.glow * 6 + a.hv * 2 + (still ? 0 : Math.sin(t * 1.3 + a.i) * .8);
+    const alarm = a.id === "wire" && wireNow?.stress?.on;
+    sparkle(g, a.x, a.y, r * .85 * (alarm && !still ? 1 + Math.abs(Math.sin(t * 2.4)) * .45 : 1), alarm ? "rgba(255,110,100,1)" : a.glow > .05 && a.tint ? a.tint : Q ? (main ? "rgba(255,200,120,1)" : "rgba(233,162,59,1)") : main ? "rgba(255,190,110,1)" : "rgba(120,225,235,1)");
+    g.fillStyle = Q ? "#ecebe6" : "rgba(235,245,250,.9)"; g.font = `${main || Q ? 600 : 400} ${main ? 13 : 12}px Inter, sans-serif`; g.textAlign = "center"; g.fillText(SHORT[a.id], a.x, a.y + r + 20);
+    if (a.bubble) { a.bubble.style.left = `${a.x}px`; a.bubble.style.top = `${Math.max(8, a.y - 66)}px`; }
+  }
+};
+function say(a, text) {
+  if (!text) return;
+  a.bubble?.remove();
+  const b = document.createElement("div"); b.className = "bubble"; b.textContent = text.slice(0, 110); document.body.append(b); a.bubble = b;
+  requestAnimationFrame(() => b.classList.add("show"));
+  setTimeout(() => { b.classList.remove("show"); setTimeout(() => { b.remove(); if (a.bubble === b) a.bubble = null; }, 400); }, 4500);
+}
+// One recorded decision as one trip along the chain, stopping where it stopped.
+function trip(d) {
+  const veto = /^HYDRA/.test(d.reason || ""), passed = d.entry != null, stop = passed ? "coach" : veto ? "risk" : d.head ? "head" : "scanner";
+  const path = ROUTE.slice(0, ROUTE.indexOf(stop) + 1), color = passed ? (d.pnlEur < 0 ? "rgba(255,120,110,1)" : "rgba(90,235,170,1)") : veto ? "rgba(255,120,110,1)" : /WAIT|RE-EVAL/.test(d.head || "") ? "rgba(245,200,100,1)" : "rgba(170,205,220,1)";
+  const what = passed ? (d.pnlEur != null ? `${d.symbol} closed, ${d.pnlEur >= 0 ? "+" : "−"}${Math.abs(d.pnlEur).toFixed(2)}` : `${d.symbol} ${d.direction} filled at ${d.entry}`) : `${d.symbol}: ${d.reason || d.status}`;
+  const acct = (d.id || "").split("|")[1] || "", from = /asia/.test(acct) ? "asia" : /europe/.test(acct) ? "europe" : "us";
+  return { path, color, text: what, k: 0, f: 0, from };
+}
+setInterval(() => { if (queue.length && pulses.length < 3) { const p = queue.shift(); S[p.from].glow = 1; pulses.push(p); } }, 1300);
+async function poll() {
+  let s; try { s = await (await fetch("state.json")).json(); } catch { $("status").textContent = "Desk not answering"; return; }
+  const D = s.desk;
+  $("status").textContent = D.safety.halted ? `Safety halt: ${D.safety.reason}` : Object.values(s.sessions).some(x => x.open) ? "Team at work" : "Markets closed, team resting";
+  $("n-dec").textContent = D.decisions.length; $("n-fill").textContent = D.books.reduce((n, b) => n + b.funnel.filled, 0);
+  for (const a of D.agents) if (A[a.id]) Object.assign(A[a.id], { name: a.name, role: a.role, detail: a.detail, last: a.last });
+  try { wireNow = await (await fetch("wire.json")).json(); } catch { /* keep the last one */ }
+  if (A.wire.detail !== wireSaid && A.wire.detail !== "waiting for a session") { wireSaid = A.wire.detail; A.wire.glow = 1; say(A.wire, wireSaid); }
+  for (const k of Object.keys(S)) S[k].open = !!s.sessions[k]?.open;
+  const dec = D.decisions, from = d => { const a = (d.id || "").split("|")[1] || ""; return /asia/.test(a) ? "asia" : /europe/.test(a) ? "europe" : "us"; }, setCard = (id, n, sub, on) => { const c = $(id); c.querySelector("b").textContent = n; if (sub != null) c.querySelector("small").textContent = sub; c.classList.toggle("on", !!on); };
+  $("q-big").textContent = dec.length.toLocaleString(); $("q-fill").textContent = $("n-fill").textContent; $("q-status").textContent = $("status").textContent;
+  for (const k of Object.keys(S)) setCard(`q-${k}`, dec.filter(d => from(d) === k).length, S[k].open ? "open" : "closed", S[k].open);
+  setCard("q-approved", dec.filter(d => /APPROVE/.test(d.head || "")).length, null, true); setCard("q-vetoed", dec.filter(d => /^HYDRA/.test(d.reason || "")).length, null, true);
+  setCard("q-filled", dec.filter(d => d.entry != null).length, null, true); setCard("q-closed", dec.filter(d => d.pnlEur != null).length, null, true);
+  const fresh = D.decisions.filter(d => !seen.has(d.id));
+  fresh.forEach(d => seen.add(d.id));
+  const show = first ? fresh.slice(0, 4).reverse() : fresh.reverse();
+  for (const d of show.slice(-6)) if (queue.length < 8) queue.push(trip(d));
+  first = false;
+  if (picked) card(picked);
+}
+function card(a) {
+  $("c-name").textContent = a.name; $("c-role").textContent = a.role; $("c-text").textContent = a.detail;
+  $("c-list").replaceChildren(...(a.id === "wire" && wireNow?.items ? wireNow.items.slice(0, 6).map(x => {
+    const li = document.createElement("li"), l = document.createElement("a");
+    l.href = x.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = x.title;
+    li.append(l, ` · ${x.tickers.join(", ")} · ${new Date(x.at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}${x.tags.length ? ` · ${x.tags.join(", ")}` : ""}`); return li;
+  }) : []));
+}
+const at = e => [...(quant() ? [] : Object.values(S)), ...Object.values(A)].find(a => Math.hypot(a.x - e.clientX, a.y - e.clientY) < (S[a.id] ? 42 : 30)) || null;
+$("sky").addEventListener("pointermove", e => { hover = at(e); $("sky").style.cursor = hover ? "pointer" : "default"; });
+$("sky").addEventListener("click", e => { const hit = at(e); if (hit && S[hit.id]) { location.href = `/session?id=${hit.id}`; return; } picked = hit; $("card").classList.toggle("show", !!picked); if (picked) card(picked); });
+poll(); setInterval(poll, 5000);
+</script>
+</body>
+</html>

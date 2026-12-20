@@ -1,0 +1,544 @@
+<title>Trading Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,300;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a trading-terminal grid. Controls and the headline numbers on top,
+   the tape (chart, equity, logs) on the left, the desk (agents, coach) on the right. */
+/* The Trading Desk night-sky theme, shared with the live pages (live/space.html). */
+:root {
+  --bg: #07101f; --panel: #0d2133; --raise: #12304a; --line: #24445a;
+  --fg: #eaf3f7; --muted: #9fc6cf; --faint: #6b8f99;
+  --accent: #46e1e1; --up: #5aebaa; --down: #ff8a7e; --warn: #f2c56b; --violet: #b9a3ff;
+  --serif: Fraunces, Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html { background: var(--bg); } body { background: transparent; color: var(--fg); margin: 0; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+body { font: 14px/1.45 var(--sans); }
+.td { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 40px; display: grid; gap: 14px; max-width: 1560px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+h1 { font: italic 300 34px/1.05 var(--serif); letter-spacing: 0; }
+h2 { font: italic 400 18px var(--serif); color: #cfe3e8; }
+.num, td, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button, select, input { font: inherit; color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.sim-badge { font: 600 11px var(--mono); letter-spacing: .08em; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); padding: 2px 8px; border-radius: 3px; }
+.src { color: var(--muted); font-size: 12px; flex-basis: 100%; }
+
+.panel { background: rgba(10,30,48,.55); border: 1px solid rgba(160,220,235,.18); border-radius: 16px; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); padding: 15px 17px; display: grid; gap: 10px; min-width: 0; }
+.big-chart { gap: 12px; }
+.chart-tools { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.live-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 13px; }
+.live-bar .lb-sym { font: italic 400 20px var(--serif); }
+.live-bar .lb-px { font-size: 22px; font-weight: 600; }
+.legend b.sw { font: 600 11px var(--mono); } .legend b.sw.up { color: var(--up); } .legend b.sw.down { color: var(--down); }
+.legend b.zn { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: middle; margin: 0 4px 0 6px; border: 1px dashed; }
+.zn.dem { background: rgba(90,235,170,.18); border-color: var(--up); } .zn.sup { background: rgba(255,138,126,.18); border-color: var(--down); } .zn.fvg { background: rgba(185,163,255,.18); border-color: var(--violet); }
+#achart { height: clamp(620px, 78vh, 940px); }
+.practice #achart { height: max(760px, calc(100vh - 40px)); } /* My Practice: the chart fills the screen */
+.big-chart:fullscreen { background: var(--bg); border-radius: 0; overflow: auto; }
+.big-chart:fullscreen #achart { height: calc(100vh - 170px); }
+.trades-why { display: grid; gap: 8px; max-height: 520px; overflow: auto; }
+.trade-why { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; background: rgba(7,16,31,.35); }
+.trade-why .tw-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.trade-why .tw-top .mono:last-child { margin-left: auto; font-weight: 600; }
+.trade-why .tw-why { margin: 0; font-size: 14px; }
+.trade-why .hint { margin: 0; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; }
+.field { display: grid; gap: 4px; }
+.field > span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+select { background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg label { padding: 6px 10px; cursor: pointer; background: var(--raise); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg input:checked + span { color: var(--accent); }
+.seg label.off { color: var(--faint); cursor: not-allowed; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { background: var(--raise); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #06121c; border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font: 500 12px var(--sans); padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.hint { font-size: 12px; color: var(--muted); }
+.clock { font: 600 20px var(--mono); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.kpi { background: var(--panel); padding: 10px 14px; display: grid; gap: 2px; }
+.kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.kpi .v { font: 600 20px var(--mono); }
+.kpi .s { font-size: 11px; color: var(--faint); }
+.pos { color: var(--up); } .neg { color: var(--down); }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 14px; align-items: start; }
+.col { display: grid; gap: 14px; min-width: 0; }
+@media (max-width: 1080px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.chart-wrap { position: relative; }
+canvas { display: block; width: 100%; }
+.readout { font: 12px var(--mono); color: var(--muted); min-height: 1.4em; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 720px) { .split2 { grid-template-columns: 1fr; } }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; }
+td.wrap { white-space: normal; font-family: var(--sans); min-width: 220px; }
+tr.clickable { cursor: pointer; } tr.clickable:hover td { background: var(--raise); }
+tr.detail td { white-space: normal; background: var(--raise); font-family: var(--sans); }
+.why { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12.5px; }
+.why b { color: var(--muted); font-weight: 600; }
+.empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+
+.agents { display: grid; gap: 8px; }
+.agent { border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px; display: grid; gap: 6px; background: var(--bg); }
+.agent-top { display: flex; align-items: center; gap: 8px; }
+.agent-name { font-weight: 600; font-size: 14px; }
+.agent-role { font-size: 12px; color: var(--muted); }
+.pill { margin-left: auto; font: 600 10.5px var(--mono); letter-spacing: .05em; padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--up); } .pill.bad { color: var(--down); } .pill.warn { color: var(--warn); } .pill.idle { color: var(--faint); } .pill.info { color: var(--accent); }
+.agent-out { font-size: 13px; overflow-wrap: anywhere; }
+.conf { display: flex; align-items: center; gap: 8px; font: 11px var(--mono); color: var(--muted); }
+.conf .bar { flex: 1; height: 4px; background: var(--raise); border-radius: 2px; overflow: hidden; }
+.conf .bar i { display: block; height: 100%; background: var(--accent); }
+details summary { cursor: pointer; font-size: 11.5px; color: var(--muted); }
+details pre { margin: 6px 0 0; font: 11px/1.4 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: var(--muted); }
+
+.coach-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; font-size: 13px; }
+.coach-stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding-bottom: 3px; }
+.mistakes { display: grid; gap: 6px; font-size: 12.5px; }
+.mistakes h3 { font-size: 12px; color: var(--muted); font-weight: 600; }
+.mistakes ul { margin: 2px 0 0; padding-left: 18px; }
+.prop { border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px; display: grid; gap: 6px; }
+.prop-rule { font: 600 13px var(--mono); }
+.prop-ev { font-size: 12.5px; color: var(--muted); }
+.notice { font-size: 12.5px; color: var(--warn); }
+.sessions { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.sess { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 4px; border: 1px solid transparent; background: transparent; text-align: left; cursor: pointer; }
+.sess:hover { border-color: var(--line); } .sess[aria-current="true"] { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .agent { transition: border-color .25s; } .agent.fresh { border-color: var(--accent); } }
+
+[hidden], .practice .no-practice, .td-view:not(.practice) .practice-only { display: none !important; }
+td.thin { opacity: .45; }
+.td-view { display: grid; gap: 14px; min-width: 0; }
+.viewnav { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.viewnav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.viewnav a.guide-tab { padding: 8px 14px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.viewnav a.guide-tab:hover { color: var(--fg); }
+.viewnav button[aria-current="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.read-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; font-size: 13px; }
+.read-row .pill { margin: 2px 0 0; text-align: center; }
+.odds { display: grid; gap: 6px; }
+.odds-row { display: grid; grid-template-columns: 120px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
+.odds-row .bar { height: 8px; background: var(--raise); border-radius: 4px; overflow: hidden; }
+.odds-row .bar i { display: block; height: 100%; }
+.odds-row .bar i.ok { background: var(--up); } .odds-row .bar i.bad { background: var(--down); } .odds-row .bar i.idle { background: var(--faint); }
+.playbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.play { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; background: var(--bg); }
+.play .chip { margin-left: auto; }
+.tag-badge { font: 600 11px var(--mono); color: #06121c; background: var(--accent); border-radius: 3px; padding: 2px 6px; }
+.rules { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; }
+tr.sel td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.liq-list { margin: 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.liq-list a { color: var(--accent); }
+.range { display: flex; align-items: center; gap: 10px; }
+.range input { width: min(360px, 60vw); accent-color: var(--accent); }
+.search { display: flex; gap: 6px; }
+.search input { background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; width: 9em; }
+
+/* Home: the constellation sits behind glass cards. */
+.home { position: relative; min-height: 70vh; }
+#home-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.home-inner { position: relative; z-index: 1; display: grid; gap: 14px; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+.glass { background: color-mix(in srgb, var(--panel) 78%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.home-hero { min-height: 340px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; }
+.hero-title { font: 600 clamp(20px, 3.4vw, 30px)/1.2 var(--sans); color: var(--fg); text-transform: none; letter-spacing: 0; max-width: 32ch; text-shadow: 0 2px 12px var(--bg); }
+.market { margin: 0; justify-self: start; font: 500 12.5px var(--mono); padding: 5px 10px; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.market.open { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); } .market.closed { color: var(--muted); }
+.hero-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+#home-eq { font: 600 clamp(36px, 7vw, 56px)/1 var(--mono); letter-spacing: -.02em; }
+.hero-chg { font: 600 16px var(--mono); }
+.hero-sub { margin: 0; font-size: 15px; }
+.dots { display: flex; gap: 8px; }
+.dot { width: 22px; height: 8px; border-radius: 4px; background: var(--raise); border: 1px solid var(--line); }
+.dot.win { background: var(--up); border-color: var(--up); } .dot.loss { background: var(--down); border-color: var(--down); } .dot.next { border-color: var(--accent); }
+.champ-name { margin: 0; font-size: 16px; font-weight: 600; text-wrap: balance; }
+.split-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.split-mini > div { display: grid; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.split-mini .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.split-mini.accounts { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.split-mini .v { font: 600 22px var(--mono); } .split-mini .s { font-size: 12px; color: var(--muted); }
+.trades { display: grid; gap: 6px; }
+.trade-line { text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; cursor: pointer; font: 13px var(--sans); line-height: 1.7; }
+.trade-line.on, .trade-line:hover { border-color: var(--accent); }
+.tbadge { font: 700 10.5px var(--mono); padding: 2px 6px; border-radius: 3px; letter-spacing: .05em; }
+.tbadge.buy { background: color-mix(in srgb, var(--up) 22%, transparent); color: var(--up); } .tbadge.sell { background: color-mix(in srgb, var(--down) 22%, transparent); color: var(--down); }
+.arrow { color: var(--muted); }
+.mini-agents { display: grid; gap: 7px; font-size: 13px; }
+.learn { display: grid; gap: 8px; font-size: 13px; }
+.lesson { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.lesson .who { font: 600 11px var(--mono); color: var(--muted); }
+.verdict { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+.verdict.changed { border-color: var(--accent); }
+.mini-agent { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+@media (prefers-reduced-motion: no-preference) { .glass { transition: transform .2s ease, border-color .2s ease; } .glass:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); } }
+
+/* Motion: only what changed moves, and nothing moves for reduced-motion viewers. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .chip, .sess, .viewnav button, .pill, select, .agent, tr.clickable td { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, box-shadow .25s ease; }
+  .btn:active:not(:disabled), .chip:active { transform: scale(.96); }
+  .btn.primary:hover:not(:disabled) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .td-view:not([hidden]) { animation: view-in .32s cubic-bezier(.2, .7, .2, 1); }
+  .agent.fresh { animation: card-pulse .9s ease-out; }
+  .agent.fresh .conf .bar i, .grow-in { animation: grow-w .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .row-in td { animation: row-in .55s ease-out both; }
+  .kpi.flash-up { animation: flash-up 1s ease-out; } .kpi.flash-down { animation: flash-down 1s ease-out; }
+  .stagger > * { animation: rise-in .45s cubic-bezier(.2, .7, .2, 1) both; }
+  .stagger > *:nth-child(2) { animation-delay: .05s; } .stagger > *:nth-child(3) { animation-delay: .1s; }
+  .stagger > *:nth-child(4) { animation-delay: .15s; } .stagger > *:nth-child(5) { animation-delay: .2s; } .stagger > *:nth-child(n+6) { animation-delay: .25s; }
+  .fade-in { animation: rise-in .35s ease-out both; }
+  .clock.tick { animation: tick .35s ease-out; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--up); margin-right: 6px; animation: live 1.6s ease-in-out infinite; }
+}
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes card-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes grow-w { from { width: 0; } }
+@keyframes row-in { from { opacity: 0; background: color-mix(in srgb, var(--accent) 22%, transparent); } 60% { opacity: 1; } }
+@keyframes flash-up { from { background: color-mix(in srgb, var(--up) 22%, var(--panel)); } }
+@keyframes flash-down { from { background: color-mix(in srgb, var(--down) 22%, var(--panel)); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tick { from { color: var(--accent); } }
+@keyframes live { 50% { opacity: .25; } }
+/* My Practice: drawing tools above the chart, and the coach's note blocks (app/practicecoach.js) */
+#pc-draw .drawbar { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+#pc-draw .drawbar hr { width: 1px; height: 20px; border: 0; border-left: 1px solid var(--line); margin: 0 3px; }
+#pc-draw .drawbar button { background: var(--raise); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; height: 26px; min-width: 28px; padding: 0 6px; font: 600 12px var(--sans); cursor: pointer; }
+#pc-draw .drawbar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); } #pc-draw .drawbar button.sw { min-width: 16px; width: 16px; height: 16px; padding: 0; }
+#pc-stack { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
+.pc-note { position: relative; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 30px 8px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); backdrop-filter: blur(6px); }
+.pc-note.warn { border-left-color: var(--warn); } .pc-note.good { border-left-color: var(--up); } .pc-note p { margin: 4px 0 6px; font-size: 13px; }
+.pc-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; } .pc-x { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="td">
+  <header class="top">
+    <h1>Trading Desk</h1>
+    <span class="sim-badge">SIMULATION · PAPER FILLS ONLY · NO REAL ORDERS</span>
+  </header>
+  <nav class="viewnav" aria-label="Views">
+    <a class="guide-tab" href="day.html">Start my day</a>
+    <button type="button" id="tab-home" aria-current="true">Home</button>
+    <button type="button" id="tab-desk" aria-current="false">Desk</button>
+    <button type="button" id="tab-analysis" aria-current="false">Chart Analysis</button>
+    <button type="button" id="tab-practice" aria-current="false">My Practice</button>
+    <a class="guide-tab" href="guide.html">Guide</a>
+  </nav>
+
+  <div id="view-home" class="td-view home">
+    <canvas id="home-stars" aria-hidden="true"></canvas>
+    <div class="home-inner">
+      <div class="home-hero">
+        <h2 class="hero-title">Eight agents, one €50 paper account, seven trading days.</h2>
+        <p class="market" id="home-market">US market</p>
+      </div>
+      <div class="home-grid stagger">
+        <section class="glass hero" aria-labelledby="home-test-h"><h2 id="home-test-h">€50 paper test · 7 trading days</h2><div id="home-test"></div></section>
+        <section class="glass" aria-labelledby="home-champ-h"><h2 id="home-champ-h">The strategy the desk follows</h2><div id="home-champ"></div></section>
+      </div>
+      <section class="glass" aria-labelledby="home-race-h"><h2 id="home-race-h">Head to head · four €50 paper accounts</h2><div id="home-race" style="display:grid;gap:10px"></div></section>
+      <section class="glass" aria-labelledby="home-chart-h">
+        <div class="panel-head"><h2 id="home-chart-h">Live chart</h2><div class="chips" id="home-types"></div></div>
+        <div class="chips" id="home-syms"></div>
+        <div class="chips" id="home-ints"></div>
+        <div class="readout" id="home-readout">Hover the chart for prices.</div>
+        <canvas id="home-chart" height="300" aria-label="Live price chart"></canvas>
+        <p class="hint" id="home-chart-status">Loading…</p>
+      </section>
+      <div class="home-grid">
+        <section class="glass" aria-labelledby="home-trades-title">
+          <h2 id="home-trades-title">What the agents bought and sold</h2>
+          <div id="home-trades" class="trades"></div>
+          <div id="home-trade-chart-wrap" hidden>
+            <p class="hint" id="home-trade-chart-title"></p>
+            <div class="readout" id="home-trade-readout"> </div>
+            <canvas id="home-trade-chart" height="260" aria-label="Chart of the selected trade"></canvas>
+          </div>
+        </section>
+        <section class="glass" aria-labelledby="home-council-h" style="grid-column:1/-1"><h2 id="home-council-h">Agents' council · they vote and apply it themselves</h2><div id="home-council" style="display:grid;gap:10px"></div></section>
+        <section class="glass" aria-labelledby="home-lab-h" style="grid-column:1/-1"><h2 id="home-lab-h">Forward lab · every experiment live on paper, learning from each trade</h2><div id="home-lab" style="display:grid;gap:10px"></div></section>
+        <section class="glass" aria-labelledby="home-learn-h"><h2 id="home-learn-h">What the agents learned</h2><div id="home-learn" class="learn"></div></section>
+        <section class="glass" aria-labelledby="home-model-h"><h2 id="home-model-h">Trained model · retrained every evening</h2><div id="home-model" class="learn"></div></section>
+        <section class="glass" aria-labelledby="home-agents-h"><h2 id="home-agents-h">The team</h2><div id="home-agents" class="mini-agents"></div>
+          <div class="btns"><button class="btn" type="button" id="home-go-desk">Open the Desk</button><button class="btn" type="button" id="home-go-analysis">Analyse a chart</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-desk" class="td-view" hidden>
+  <section class="panel" aria-labelledby="ctl-h">
+    <h2 id="ctl-h">Session controls</h2>
+    <div class="controls">
+      <label class="field"><span>Replay date</span><select id="date"><option>Loading dates…</option></select></label>
+      <div class="field"><span>Mode</span>
+        <div class="seg" role="radiogroup" aria-label="Mode">
+          <label><input type="radio" name="mode" id="mode-replay" checked><span>Replay</span></label>
+          <label class="off" title="Needs a live price feed this page can reach"><input type="radio" name="mode" id="mode-live" disabled><span>Live paper</span></label>
+        </div>
+      </div>
+      <label class="field"><span>Speed</span>
+        <select id="speed"><option value="900">Slow</option><option value="350" selected>Normal</option><option value="120">Fast</option><option value="25">Max</option></select>
+      </label>
+      <div class="btns">
+        <button class="btn primary" id="start">Start</button>
+        <button class="btn" id="pause" disabled>Pause</button>
+        <button class="btn" id="step">Step</button>
+        <button class="btn" id="reset" disabled>Reset</button>
+      </div>
+      <div class="field"><span>Clock (ET)</span><span class="clock" id="clock">--:--</span></div>
+    </div>
+    <div class="field"><span>Watchlist <span id="wl-count"></span></span><div class="chips" id="watchlist"></div></div>
+    <p class="hint" id="status">Pick a date and a watchlist of 10–20 tickers, then Start or Step. Live paper (today, bar by bar) works when this page is opened from the local desk at localhost:8124/app/.</p>
+  </section>
+
+  <section class="kpis" aria-label="Session numbers">
+    <div class="kpi"><span class="k">Equity</span><span class="v" id="k-eq">—</span><span class="s" id="k-eq-s">simulated account</span></div>
+    <div class="kpi"><span class="k">Day P&amp;L</span><span class="v" id="k-pnl">—</span><span class="s" id="k-pnl-s">net of fees</span></div>
+    <div class="kpi"><span class="k">Win rate</span><span class="v" id="k-win">—</span><span class="s" id="k-win-s">closed trades</span></div>
+    <div class="kpi"><span class="k">Expectancy</span><span class="v" id="k-exp">—</span><span class="s" id="k-exp-s">per trade</span></div>
+    <div class="kpi"><span class="k">Max drawdown</span><span class="v" id="k-dd">—</span><span class="s" id="k-dd-s">intraday, from peak</span></div>
+  </section>
+
+  <div class="main">
+    <div class="col">
+      <section class="panel" aria-labelledby="chart-h">
+        <div class="panel-head"><h2 id="chart-h">Chart · <span id="chart-title">—</span></h2><div class="tabs" id="chart-tabs"></div></div>
+        <div class="legend"><span><i style="border-color:var(--accent)"></i>VWAP</span><span><i style="border-color:var(--down);border-top-style:dashed"></i>Stop</span><span><i style="border-color:var(--up);border-top-style:dashed"></i>Target 1 / 2</span><span>▲▼ entry · ✕ exit</span></div>
+        <div class="readout" id="readout">Hover the chart for a bar's prices.</div>
+        <div class="chart-wrap"><canvas id="candles" height="360" aria-label="Candlestick chart"></canvas></div>
+      </section>
+
+      <div class="split2">
+        <section class="panel" aria-labelledby="eq-h"><h2 id="eq-h">Equity curve · this session</h2><div class="readout" id="eq-readout"> </div><canvas id="equity" height="170" aria-label="Equity curve"></canvas></section>
+        <section class="panel" aria-labelledby="dp-h"><h2 id="dp-h">Daily P&amp;L · saved sessions</h2><div class="readout" id="dp-readout"> </div><canvas id="daily" height="170" aria-label="Daily P&L by session"></canvas></section>
+      </div>
+
+      <section class="panel" aria-labelledby="open-h">
+        <h2 id="open-h">Open positions</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>Ticker</th><th>Side</th><th>Shares</th><th>Entry</th><th>Stop</th><th>T1</th><th>T2</th><th>Unrealized</th></tr></thead><tbody id="open-body"></tbody></table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="log-h">
+        <div class="panel-head"><h2 id="log-h">Trade log</h2><span class="hint">Click a trade for every agent's reasoning</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Ticker</th><th>Setup</th><th>Side</th><th>Shares</th><th>Entry</th><th>Exit</th><th>R</th><th>P&amp;L</th><th>Exit reason</th><th>Triggered by</th></tr></thead><tbody id="trade-body"></tbody></table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="dec-h">
+        <div class="panel-head"><h2 id="dec-h">Head Trader decisions</h2>
+          <div class="seg" role="radiogroup" aria-label="Filter decisions">
+            <label><input type="radio" name="decf" value="all" id="decf-all" checked><span>All</span></label>
+            <label><input type="radio" name="decf" value="TRADE" id="decf-trade"><span>Trade</span></label>
+            <label><input type="radio" name="decf" value="NO TRADE" id="decf-no"><span>No trade</span></label>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>Time</th><th>Ticker</th><th>Setup</th><th>Conf</th><th>Call</th><th>Decided by</th><th>Reason</th></tr></thead><tbody id="dec-body"></tbody></table></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-labelledby="ag-h"><h2 id="ag-h">Agents</h2><div class="agents" id="agents"></div></section>
+      <section class="panel" aria-labelledby="coach-h"><h2 id="coach-h">Coach</h2><div id="coach"></div></section>
+      <section class="panel" aria-labelledby="hist-h"><h2 id="hist-h">Saved sessions</h2><div class="sessions" id="sessions"><p class="empty">Loading saved sessions…</p></div></section>
+    </div>
+  </div>
+  </div>
+
+  <div id="view-analysis" class="td-view" hidden style="gap:14px">
+    <section class="panel" aria-labelledby="a-ctl-h">
+      <h2 id="a-ctl-h">Chart controls</h2>
+      <div class="controls">
+        <div class="field no-practice"><span>Source</span>
+          <div class="seg" role="radiogroup" aria-label="Data source">
+            <label><input type="radio" name="asrc" value="rt" id="asrc-rt"><span>Real time · 5s to 1M</span></label>
+            <label><input type="radio" name="asrc" value="replay" id="asrc-replay" checked><span>Replay · past sessions</span></label>
+            <label><input type="radio" name="asrc" value="live" id="asrc-live"><span>Live · Liquid</span></label>
+          </div>
+        </div>
+        <div class="controls" id="a-replay-ctl">
+          <label class="field"><span>Ticker</span><select id="a-ticker"></select></label>
+          <label class="field"><span>Date</span><select id="a-date"></select></label>
+          <label class="field"><span>As of <span id="a-asof-label"></span></span><span class="range"><input type="range" id="a-asof" min="3" max="77" value="77" aria-label="As-of bar"></span></label>
+        </div>
+        <div class="controls" id="a-rt-ctl" hidden>
+          <div class="field"><span>Session</span><div class="chips" id="a-rt-sess"></div></div>
+          <label class="field"><span>Ticker</span><select id="a-rt-symbol"></select></label>
+          <div class="field"><span>Timeframe</span><div class="chips" id="a-rt-tf"></div></div>
+        </div>
+        <div class="controls" id="a-live-ctl" hidden>
+          <label class="field"><span>Liquid market</span><select id="a-symbol"></select></label>
+          <label class="field"><span>Interval</span><select id="a-interval"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option></select></label>
+          <form class="field" id="a-search-form"><span>Find a market</span><span class="search"><input id="a-search" placeholder="TSLA, gold…" aria-label="Search Liquid markets"><button class="btn" type="submit">Find</button></span></form>
+        </div>
+      </div>
+      <div class="field"><span>Overlays</span><div class="chips" id="a-overlays"></div></div>
+      <div class="field"><span>Strategies on the chart</span><div class="chips" id="a-strats"></div></div>
+      <p class="hint" id="a-status">Loading…</p>
+    </section>
+
+    <section class="panel practice-only" id="p-clock" aria-label="Session clock"></section>
+    <section class="panel big-chart" aria-labelledby="a-chart-h">
+      <div class="panel-head"><h2 id="a-chart-h">Chart · <span id="a-title">—</span></h2><div class="live-bar" id="a-live" aria-live="polite"></div><button class="btn" type="button" id="a-full">Full screen</button></div>
+      <div class="chart-tools">
+        <div class="field"><span>Chart type</span><div class="chips" id="a-type"></div></div>
+        <div class="field"><span>Structure and zones</span><div class="chips" id="a-marks"></div></div>
+        <div class="field"><span>Indicators under the chart</span><div class="chips" id="a-subs"></div></div>
+      </div>
+      <div class="legend"><span><i style="border-color:var(--accent)"></i>VWAP</span><span><i style="border-color:var(--warn)"></i>EMA 9</span><span><i style="border-color:var(--violet)"></i>EMA 20</span><span><i style="border-color:var(--muted);border-top-style:dashed"></i>Bollinger</span><span><b class="sw up">HH HL</b> <b class="sw down">LH LL</b> swings</span><span><i style="border-color:var(--up)"></i>BOS · <i style="border-color:var(--up);border-top-style:dotted"></i>CHoCH</span><span><b class="zn dem"></b>Demand <b class="zn sup"></b>Supply <b class="zn fvg"></b>FVG</span><span><i style="border-color:var(--warn);border-top-style:dashed"></i>liquidity sweep</span><span>▲▼ strategy signal</span><span><b class="zn dem"></b><b class="zn sup" style="margin-left:0"></b>trade box: target · stop</span></div>
+      <div class="readout" id="a-readout">Hover the chart for a bar's values.</div>
+      <div id="pc-draw" class="practice-only" aria-label="Drawing tools"></div>
+      <div id="achart" class="big" role="img" aria-label="Analysis chart with price, structure marks, zones and the indicators chosen under it"></div>
+      <p class="hint" id="a-source"></p>
+    </section>
+
+    <section class="panel practice-only" aria-labelledby="pc-h">
+      <div class="panel-head"><h2 id="pc-h">AI coach</h2><span class="hint">Watches your chart, drawings, plan and trades here and sends notes at the bottom right. It reads; you decide.</span>
+        <label class="hint"><input type="checkbox" id="pc-on"> AI notes</label><button class="btn" type="button" id="pc-ask">Ask the AI now</button></div>
+      <p class="hint" id="pc-status"></p>
+      <div id="pc-log" style="display:grid;gap:6px"></div>
+      <p class="hint">The AI is one of the desk's free keys and sees only this page's numbers. Its notes are coaching, not a tested edge or financial advice.</p>
+    </section>
+    <div id="pc-stack" class="practice-only" aria-live="polite"></div>
+
+    <section class="panel practice-only" aria-labelledby="pt-h">
+      <div class="panel-head"><h2 id="pt-h">TJR analyser</h2><span class="hint">TJR's four steps on this chart, as his Dec 3 clip says them. It reads; you decide. <a href="tjr-guide.html" target="_blank" rel="noopener">The guide</a></span></div>
+      <div id="p-tjr" style="display:grid;gap:8px"></div>
+    </section>
+
+    <section class="panel practice-only" aria-labelledby="pk-h">
+      <div class="panel-head"><h2 id="pk-h">Which strategy fits this chart now</h2><span class="hint">Ranked with the reasons. You decide whether to take it.</span></div>
+      <div id="p-picks" style="display:grid;gap:8px"></div>
+    </section>
+
+    <section class="panel practice-only" aria-labelledby="ps-h">
+      <div class="panel-head"><h2 id="ps-h">Which strategy fits each ticker</h2><span class="hint">Every ticker in the chart's session, on the chart's timeframe.</span></div>
+      <div id="p-scan" style="display:grid;gap:8px"></div>
+    </section>
+
+    <section class="panel practice-only" aria-labelledby="p-h">
+      <div class="panel-head"><h2 id="p-h">My trade · paper only</h2><span class="hint">Your own practice trades. Nothing on this page can place a real order.</span></div>
+      <div class="controls">
+        <div class="field"><span>Side</span><div class="chips" id="p-side"></div></div>
+        <div class="field"><span>Stop · empty takes the suggested one</span><span class="search"><input id="p-stop" inputmode="decimal" aria-label="Stop price"> <button class="chip" type="button" id="p-stop-pick">Pick on chart</button></span></div>
+        <div class="field"><span>Target · empty takes the suggested one</span><span class="search"><input id="p-target" inputmode="decimal" aria-label="Target price"> <button class="chip" type="button" id="p-target-pick">Pick on chart</button></span></div>
+        <div class="field"><span>Paper account €</span><span class="search"><input id="p-account" inputmode="decimal" aria-label="Paper account size in euros"></span></div>
+        <div class="field"><span>Risk per trade %</span><span class="search"><input id="p-risk" inputmode="decimal" aria-label="Risk per trade, percent of the account" style="width:5em"></span></div>
+        <button class="btn primary" type="button" id="p-enter" disabled>Waiting for the chart</button>
+      </div>
+      <div id="p-plan" style="display:grid;gap:8px"></div>
+      <div class="controls">
+        <button class="btn" type="button" id="p-replay">Practise on past bars</button>
+        <span class="range"><input type="range" id="p-cut" min="1" max="1" value="1" aria-label="Last visible bar" disabled></span>
+        <button class="btn" type="button" id="p-next" disabled>Next bar</button>
+        <button class="btn" type="button" id="p-play" disabled>Play</button>
+        <label class="field"><span>Speed</span><select id="p-speed" aria-label="Play speed"><option value="2000">Slow</option><option value="800" selected>Normal</option><option value="250">Fast</option></select></label>
+        <label class="field"><span>Start at (exchange time)</span><span class="search"><input type="datetime-local" id="p-goto" aria-label="Replay start, exchange time" style="width:14em"></span></label>
+        <button class="btn" type="button" id="p-goto-btn">Go to</button>
+      </div>
+      <p class="hint" id="p-replay-note"></p>
+    </section>
+
+    <section class="panel practice-only" aria-labelledby="pj-h">
+      <h2 id="pj-h">My trades and journal</h2>
+      <div id="p-journal" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section class="panel no-practice" aria-labelledby="a-zs-h">
+      <div class="panel-head"><h2 id="a-zs-h">Session zones strategy · tested and corrected</h2><span class="hint">Simulated only. Not in any paper book.</span></div>
+      <div id="a-zs" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section class="panel no-practice" aria-labelledby="a-trades-h">
+      <h2 id="a-trades-h">Why the desk entered each trade</h2>
+      <div id="a-trades" class="trades-why"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="a-mtf-h">
+      <h2 id="a-mtf-h">Top-down · every timeframe</h2>
+      <div id="a-mtf" style="display:grid;gap:8px"></div>
+    </section>
+
+    <div class="main">
+      <div class="col">
+        <section class="panel" aria-labelledby="a-sig-h">
+          <div class="panel-head"><h2 id="a-sig-h">Strategy signals</h2><span class="hint">Click one to draw its stop and target and run the Time Machine</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Strategy</th><th>Side</th><th>Price</th><th>Stop</th><th>Target</th><th>Outcome so far</th><th>Why it fired</th></tr></thead><tbody id="a-sig-body"></tbody></table></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="panel" aria-labelledby="a-read-h"><h2 id="a-read-h">Chart read</h2><div id="a-read" style="display:grid;gap:8px"></div></section>
+        <section class="panel no-practice" aria-labelledby="a-tm-h"><h2 id="a-tm-h">Time Machine</h2><div id="a-tm" style="display:grid;gap:8px"></div></section>
+        <section class="panel no-practice" aria-labelledby="a-liq-h"><h2 id="a-liq-h">Liquid</h2><div id="a-liquid" style="display:grid;gap:8px"></div></section>
+      </div>
+    </div>
+
+    <section class="panel no-practice" aria-labelledby="a-pb-h">
+      <h2 id="a-pb-h">Strategy playbook · published day-trading methods</h2>
+      <p class="hint" id="a-bt-note">Loading the backtest…</p>
+      <div class="playbook" id="a-playbook"></div>
+    </section>
+
+    <section class="panel no-practice" aria-labelledby="a-world-h">
+      <h2 id="a-world-h">All markets · average R per trade</h2>
+      <p class="hint">Real 5-minute bars, about 60 sessions, same rules everywhere: 0.01% slippage each way, no commissions, the first 6.5 hours of each session (New York hours for 24-hour markets). Faded numbers have under 30 trades. "Held up" counts the 140 variants positive on both halves of the history, 30+ trades each. With this many tries, some will look good by luck.</p>
+      <div class="tbl-wrap"><table id="a-world"></table></div>
+      <div id="a-world-best" class="learn"></div>
+    </section>
+  </div>
+</div>
+
+<script src="engine/core.js"></script>
+<script src="engine/indicators.js"></script>
+<script src="engine/agents.js"></script>
+<script src="engine/session.js"></script>
+<script src="engine/coach.js"></script>
+<script src="engine/strategies.js"></script>
+<script src="engine/zones.js"></script>
+<script src="engine/structure.js"></script>
+<script src="engine/practice.js"></script>
+<script src="sessions.js"></script>
+<script src="space.js"></script>
+<script src="sitenav.js"></script>
+<script>Space.start(document.getElementById("sky"));</script>
+<script src="charts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="lwchart.js"></script>
+<script src="mtf.js"></script>
+<script src="explain.js"></script>
+<script src="tradelist.js"></script>
+<script src="zonestudy.js"></script>
+<script src="lab.js"></script>
+<script src="homechart.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
+<script src="engine/tjr.js"></script>
+<script src="tjrcoach.js"></script>
+<script src="practice.js"></script>
+<script src="practicecoach.js"></script>
+<script src="sessionclock.js"></script><script>TDSessionClock.mount(document.getElementById("p-clock"));</script>
+<script src="cryptodraw.js"></script>
+<script src="analysis.js"></script>

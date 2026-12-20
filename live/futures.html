@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Futures · terminal</title>
+<link rel="stylesheet" href="/crypto.css">
+<script src="/space.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="top" role="banner">
+  <div class="brand">Futures <b>·</b> terminal</div>
+  <div id="ticks" style="display:flex;gap:16px;flex-wrap:wrap"></div>
+  <div class="tick"><small>UTC</small><b id="utc">--:--:--</b></div>
+  <span class="badge paper" title="Nothing on this page can place, change or close an order">read-only · paper</span>
+  <div class="health" id="health" aria-label="data sources"></div>
+</div>
+<nav class="bar" aria-label="modules">
+  <select id="sym" aria-label="market"><option value="ES=F">ES · S&P 500</option><option value="NQ=F">NQ · Nasdaq-100</option><option value="YM=F">YM · Dow</option><option value="RTY=F">RTY · Russell 2000</option><option value="NKD=F">NKD · Nikkei</option><option value="GC=F">GC · Gold</option><option value="SI=F">SI · Silver</option><option value="PL=F">PL · Platinum</option><option value="HG=F">HG · Copper</option><option value="CL=F">CL · Crude WTI</option><option value="BZ=F">BZ · Brent</option><option value="NG=F">NG · Natural gas</option><option value="6E=F">6E · Euro</option><option value="6J=F">6J · Yen</option><option value="6B=F">6B · Pound</option><option value="ZN=F">ZN · 10-year note</option><option value="BTC=F">BTC · CME bitcoin</option><option value="ETH=F">ETH · CME ether</option></select>
+  <span class="sep"></span><span id="tabs" style="display:contents"></span><span class="sep"></span>
+  <input id="cmd" placeholder="/ command (e.g. SESS NQ)" aria-label="command" autocomplete="off" list="cmds"><datalist id="cmds"></datalist>
+  <a class="guide" href="/futures/guide" target="_blank" rel="noopener" title="How to use every module and indicator">Guide</a>
+</nav>
+<main id="main" aria-live="polite"></main>
+<div class="tip" id="tip"></div>
+<script>
+// The Futures page (Dec 7, 2026: "make one for futures ... with the old details and stuff u made in crypto page"): the Crypto
+// page's shell, chart and shared panels (live/crypto.js, cryptochart.js, cryptopanels.js) on /futures.json
+// (scripts/lib/futuresviews.js), plus live/futurespanels.js. Free delayed sources only; read-only, nothing here can trade.
+window.PAGE = { api: "/futures.json", key: "td.futures.v1", def: "ES=F", short: s => s.replace("=F", ""), fresh: 20 * 60000,
+  sym: Object.fromEntries([...document.querySelectorAll("#sym option")].map(o => [o.value.replace("=F", ""), o.value])),
+  mods: [["MKT", "Futures board", 30], ["CHART", "Charts", 15], ["SESS", "Sessions and key levels", 60], ["POS", "Who holds what (CFTC)", 300], ["TERM", "Contract curve", 120], ["VOL", "Volatility", 120],
+    ["CAL", "Calendar", 600], ["MEM", "Similar past sessions", 3600], ["REGIME", "Market regime", 3600], ["ORACLE", "Range baseline", 3600], ["LAB", "Research lab", 600]],
+  cmpRe: /^([A-Z0-9]{1,4}=F|^[A-Z0-9]{2,6})$/, cmpHint: "e.g. NQ=F or ^VIX", vwapKey: b => b.s, vwapOff: "VWAP resets at each 18:00 New York session: intraday timeframes only" };
+</script>
+<script src="/crypto.js"></script>
+<script src="/cryptopanels.js"></script>
+<script src="/futurespanels.js"></script>
+<script src="/cryptoviz.js"></script>
+<script src="/cryptomath.js"></script>
+<script src="/cryptodraw.js"></script>
+<script src="/cryptochart.js"></script>
+</body>
+</html>

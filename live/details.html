@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Desk Live</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,300;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Every panel on this page draws recorded state from the local desk. */
+/* The Trading Desk night-sky theme, shared with live/space.html. */
+:root { --bg: #07101f; --panel: rgba(10,30,48,.55); --raise: #12304a; --line: rgba(160,220,235,.18); --fg: #eaf3f7; --muted: #9fc6cf; --faint: #6b8f99;
+  --accent: #46e1e1; --gold: #f2c56b; --up: #5aebaa; --down: #ff8a7e; --warn: #f2c56b;
+  --sans: Inter, system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: transparent; color: var(--fg); font: 14px/1.45 var(--sans); }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+h1 { margin: 0; font: italic 300 36px/1.05 Fraunces, Georgia, serif; }
+h1 b { color: var(--accent); }
+h2 { margin: 0; font: italic 400 18px Fraunces, Georgia, serif; color: #cfe3e8; }
+.badge { font: 600 11px var(--mono); letter-spacing: .08em; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); padding: 2px 8px; border-radius: 99px; }
+.badge.bad { color: var(--down); border-color: var(--down); }
+.muted { color: var(--muted); font-size: 12px; }
+a { color: var(--accent); }
+.grid { display: grid; gap: 14px; min-width: 0; }
+.g2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.g3 { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
+@media (max-width: 1050px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.card { background: var(--panel); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; display: grid; gap: 2px; transition: border-color .3s; }
+.card.open { border-color: color-mix(in srgb, var(--up) 55%, var(--line)); }
+.card b { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.open .dot, .dot.on { background: var(--up); animation: pulse 1.6s ease-in-out infinite; }
+.eq { font: 600 24px var(--mono); }
+.pos { color: var(--up); } .neg { color: var(--down); } .warn { color: var(--warn); }
+canvas { display: block; width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font: 500 12px var(--sans); padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip.on { color: var(--fg); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+select { background: var(--raise); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: 12px var(--mono); max-width: 100%; }
+table { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); }
+th { text-align: left; font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 5px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 5px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--raise); }
+.scroll { overflow: auto; max-height: 430px; }
+.st { font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 3px; background: var(--raise); color: var(--muted); }
+.st.SIGNAL, .st.A { color: #0b0b0d; background: var(--gold); } .st.SCANNING { color: var(--up); } .st.STALE, .st.B { color: var(--warn); } .st.C, .st.BADDATA { color: var(--down); }
+.bar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font: 12.5px var(--mono); }
+.track { height: 16px; background: var(--raise); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); width: 0; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.fill.bad { background: var(--down); } .fill.good { background: var(--up); } .fill.gold { background: var(--gold); }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.node { background: var(--raise); border-left: 3px solid var(--faint); border-radius: 4px; padding: 6px 8px; display: grid; gap: 1px; animation: rise .3s ease-out both; }
+.node.ok { border-color: var(--up); } .node.no { border-color: var(--down); } .node.hold { border-color: var(--gold); }
+.node b { font: 600 11px var(--mono); letter-spacing: .06em; } .node i { font-style: normal; font-size: 12px; color: var(--muted); white-space: normal; }
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; font: 12.5px var(--mono); }
+.kv span { color: var(--muted); display: block; font: 11px var(--sans); }
+.tf { display: flex; flex-wrap: wrap; gap: 4px; }
+.tf button { font: 500 12px var(--mono); padding: 3px 9px; border-radius: 3px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.tf button.on { color: var(--fg); border-color: var(--accent); }
+.empty { color: var(--muted); margin: 0; padding: 6px 0; }
+.alert { border: 1px solid var(--down); color: var(--down); border-radius: 6px; padding: 8px 12px; }
+.mode { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--accent); padding-left: 10px; }
+@keyframes pulse { 50% { opacity: .3; } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .dot, .node { animation: none !important; } .fill { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <h1><b>Trading Desk</b> Live</h1><span class="badge">PAPER ONLY · NO REAL ORDERS</span><span class="badge" id="mode">DELAYED PAPER SIMULATION</span>
+    <span class="muted" id="updated">Connecting…</span><a class="muted" href="/">Space view</a><a class="muted" href="/hub">Hub</a><a class="muted" href="/app/">Open Home, Desk and Chart Analysis</a>
+  </header>
+  <p class="alert" id="alert" hidden></p>
+  <section class="cards" id="sessions" aria-label="Market sessions"></section>
+  <section class="cards" id="agents" aria-label="Agent status"></section>
+  <section class="panel"><h2>Accounts</h2><p class="muted" id="acct-note"></p><div class="scroll"><table><thead><tr><th>Account</th><th>Official €</th><th>Days</th><th>Live view €</th><th>Today</th><th>Book, account rules €</th><th>Book, Grade A €</th></tr></thead><tbody id="accounts"></tbody></table></div></section>
+  <div class="grid g3">
+    <section class="panel">
+      <h2 id="chart-title">Chart</h2>
+      <div class="chips" id="tickers"></div>
+      <div class="tf" id="tf" role="group" aria-label="Chart timeframe"></div>
+      <div id="candles" style="height:420px"></div>
+      <p class="muted" id="chart-note"></p>
+      <div id="plans"></div>
+    </section>
+    <section class="panel"><h2>Market radar</h2><div class="chips" id="radar-tabs"></div><div class="scroll"><table><thead><tr><th>Ticker</th><th>Status</th><th>Last</th><th>Day %</th><th>VWAP</th><th>Rel vol</th><th>Delay</th><th>Signal</th></tr></thead><tbody id="radar"></tbody></table></div></section>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><h2>Signal quality funnel</h2><select id="book" aria-label="Paper book"></select><div id="funnel" class="grid" style="gap:5px"></div><p class="muted">Counts of recorded decisions. A grade is a count of passed checks, not a probability.</p></section>
+    <section class="panel"><h2>Risk monitor</h2><div id="risk" class="grid" style="gap:5px"></div><div class="kv" id="risk-kv"></div></section>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><h2>Paper money</h2><p class="muted" id="money-note">Follows the book chosen in the funnel.</p><div id="money" style="height:260px"></div></section>
+    <section class="panel"><h2>Paper trades</h2><p class="muted" id="fills"></p><div class="scroll"><table><thead><tr><th>Time</th><th>Ticker</th><th>Side</th><th>Fill</th><th>Value</th><th>P&amp;L</th><th>R</th><th>Grade</th><th>Method</th><th>Result</th></tr></thead><tbody id="fill-rows"></tbody></table></div></section>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><h2>Decisions, newest first</h2><div class="scroll"><table><thead><tr><th>Bar</th><th>Ticker</th><th>Book</th><th>Grade</th><th>Decision</th><th>€</th></tr></thead><tbody id="decisions"></tbody></table></div></section>
+    <section class="panel"><h2>Decision flow</h2><p class="muted" id="flow-title">Pick a decision to see each agent's step.</p><div class="flow" id="flow"></div></section>
+  </div>
+  <div class="grid g2">
+    <section class="panel"><h2>Performance, official record</h2><canvas id="equity" height="200"></canvas><div class="scroll"><table><thead><tr><th>Account</th><th>Trades</th><th>Gross €</th><th id="cost-a">After costs</th><th id="cost-b">After costs</th></tr></thead><tbody id="costs"></tbody></table></div><p class="muted">Official equity stays gross, as the test began. Costs are estimates from src/quality.js.</p></section>
+    <section class="panel"><h2>Replay study: past sessions, not added to any account</h2><div class="scroll"><table><thead><tr><th>Account</th><th>Policy</th><th>Delay</th><th>First half</th><th>Second half</th></tr></thead><tbody id="study"></tbody></table></div><p class="muted" id="coach"></p><p class="muted" id="practice"></p><h2>Official against book</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Account</th><th>Official €</th><th>Book €</th><th>Diff €</th></tr></thead><tbody id="reconcile"></tbody></table></div></section>
+  </div>
+  <section class="panel"><h2>System health</h2><div class="kv" id="health"></div></section>
+</div>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="/app/sitenav.js"></script>
+<script src="space.js"></script>
+<script>Space.start(document.getElementById("sky"));</script>
+<script src="desk.js"></script>
+</body>
+</html>

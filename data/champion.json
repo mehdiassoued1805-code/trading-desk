@@ -1,0 +1,48 @@
+{
+ "id": "crabel_orb|own|long|day|trend",
+ "variant": {
+  "strategy": "crabel_orb",
+  "targetR": null,
+  "longOnly": true,
+  "window": "day",
+  "trend": true
+ },
+ "label": "Opening Range Breakout with stretch (Toby Crabel) · its own target · long only · 09:35-15:00 · only with the SPY trend",
+ "train": {
+  "signals": 262,
+  "wins": 119,
+  "win_rate": 45.42,
+  "avg_r": 0.09,
+  "total_r": 22.54,
+  "profit_factor": 1.18
+ },
+ "test": {
+  "signals": 147,
+  "wins": 44,
+  "win_rate": 29.93,
+  "avg_r": -0.3,
+  "total_r": -43.61,
+  "profit_factor": 0.54
+ },
+ "chosen": "2026-11-03T20:09:38.159Z",
+ "trainLeader": {
+  "id": "crabel_orb|own|long|day|trend",
+  "train": {
+   "signals": 262,
+   "wins": 119,
+   "win_rate": 45.42,
+   "avg_r": 0.09,
+   "total_r": 22.54,
+   "profit_factor": 1.18
+  },
+  "test": {
+   "signals": 147,
+   "wins": 44,
+   "win_rate": 29.93,
+   "avg_r": -0.3,
+   "total_r": -43.61,
+   "profit_factor": 0.54
+  }
+ },
+ "rule": "No variant was positive on both periods; this is the train leader, shown with its losing test result."
+}

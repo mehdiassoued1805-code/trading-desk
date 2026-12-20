@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Futures page guide · how to use every module</title>
+<style>
+/* The user's guide to the Futures page (/futures), Dec 7, 2026. Same look as the Crypto guide; prints light. Static, no data. */
+:root { --bg: #0c0d0f; --panel: #131417; --line: rgba(255,255,255,.09); --fg: #ecebe6; --muted: #9c9ea3; --faint: #6b6e75; --accent: #e9a23b; --up: #4fd1a0; --down: #e5555f; --cond: "Barlow Condensed", "Arial Narrow", sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 Inter, system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 22px 18px 60px; }
+h1 { font: 700 30px/1.1 var(--cond); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 4px; } h1 b { color: var(--accent); }
+h2 { font: 700 19px var(--cond); letter-spacing: .12em; text-transform: uppercase; margin: 34px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+h3 { font: 700 16px var(--cond); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 6px; } h3 code { color: var(--accent); font: inherit; margin-right: 8px; }
+.sub { color: var(--muted); margin: 0 0 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 12px 0; } nav a { color: var(--accent); text-decoration: none; font: 600 13px var(--cond); letter-spacing: .08em; } nav a:hover { text-decoration: underline; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 12px 14px; margin: 10px 0; }
+.warn { border-color: rgba(233,162,59,.45); } .warn b:first-child { color: var(--accent); }
+.bad { border-color: rgba(229,85,95,.45); }
+.mod { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .mod > div p { margin: 0 0 6px; } .mod small { display: block; font: 600 11px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mod .full { grid-column: 1 / -1; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 13px; } th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.up { color: var(--up); } .down { color: var(--down); } .muted { color: var(--muted); }
+ol, ul { margin: 4px 0; padding-left: 22px; } li { margin: 3px 0; }
+.check li { list-style: none; margin-left: -18px; } .check li::before { content: "☐ "; color: var(--accent); }
+a { color: var(--accent); }
+@media (max-width: 760px) { .mod { grid-template-columns: 1fr; } }
+@media print { :root { --bg: #fff; --panel: #fff; --fg: #111; --muted: #555; --faint: #777; --line: #ccc; color-scheme: light; } .box { break-inside: avoid; } nav { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Futures page <b>·</b> how to use it</h1>
+<p class="sub">Every module on <a href="/futures">/futures</a> (the 18 CME futures of the old Chart Analysis), what it shows, how it helps a daily trade, and the confirmations to look for when price goes up or down. Written 7 December 2026 for this desk. Education only, not financial advice. The crypto version is at <a href="/crypto/guide">/crypto/guide</a>.</p>
+
+<div class="box warn"><b>Read this first.</b> The prices come from Yahoo for free: they are <b>delayed</b> (often 10 minutes or more) and unofficial. Use this page to prepare and review, and take your entry price from your broker's live quote. No panel predicts direction. The desk has tested the intraday ideas these levels are known for (opening range, sessions, sweeps of the prior day's high or low, TJR, Fibonacci, gold scalping) and <b>none passed after costs</b>. A few slow <b>daily</b> rules on the indices and gold did look promising and are being forward-tested on the demo (see <a href="#evidence">what the desk has tested</a>).</div>
+
+<nav aria-label="sections"><a href="#routine">Daily routine</a><a href="#modules">Every module</a><a href="#levels">Levels on the chart</a><a href="#long">Confirmations: going up</a><a href="#short">Confirmations: going down</a><a href="#traps">Warning signs</a><a href="#risk">Stop and size</a><a href="#missing">What is not here</a><a href="#evidence">What the desk has tested</a></nav>
+
+<h2 id="routine">A 10-minute routine before the New York open (09:30)</h2>
+<ol>
+<li><b>MKT</b>: which sectors are up or down since yesterday's close? Indices, bonds (ZN), dollar (6E, 6J inverse) and gold together tell you if the day is risk-on or risk-off.</li>
+<li><b>CAL</b>: anything big today (CPI, the Fed, payrolls)? Before those, size down or wait for the number.</li>
+<li><b>VOL</b>: VIX level and VIX/VIX3M. Read the <b>expected 1-day move</b>: that is a normal day's size for your market.</li>
+<li><b>REGIME</b>: trend up, trend down or range on the daily chart; high or low volatility.</li>
+<li><b>SESS</b>: mark the levels: prior day high, low and settle, overnight high and low, prior value area. Note where price sits against VWAP.</li>
+<li><b>CHART</b>: turn on Levels, pick your setup, place the stop beyond a level and size it (see <a href="#risk">stop and size</a>).</li>
+<li>Weekly (Friday evening): <b>POS</b> for who is crowded, <b>TERM</b> for the curve, and before the 10th of Mar/Jun/Sep/Dec, the index roll.</li>
+</ol>
+
+<h2 id="modules">Every module</h2>
+<div class="box"><h3><code>MKT</code>Futures board</h3><div class="mod">
+<div><small>What it shows</small><p>The 18 markets by sector: last price, change since the prior session's close, where price is in today's range (the bar), today's line and how old the last price is. The top shows whether CME Globex is open and in which part of the day (Asia, London, New York).</p></div>
+<div><small>How it helps</small><p>The big picture in one look. Indices up with bonds and gold down is a risk-on day; the reverse is risk-off. A market moving against its own sector is worth a look. Click any row to chart it.</p></div>
+<div class="full"><small>Trap</small><p>"Change" is against Yahoo's prior close, not CME's official settlement. Exchange holidays are not known to the page: it can say "open" on a holiday.</p></div></div></div>
+
+<div class="box"><h3><code>CHART</code>Charts</h3><div class="mod">
+<div><small>What it shows</small><p>Candles from 1 minute to 1 month (front month, continuous), the same chart and 16 indicators as the Crypto page, drawing tools, compare with another future or index (NQ=F, ^VIX), and the session <a href="#levels">levels</a> as dashed lines. VWAP resets at 18:00 New York, the futures session open.</p></div>
+<div><small>How it helps</small><p>Your working space: levels, setup, stop and target. Compare ES with NQ or RTY: a move that all three share is broader than one index alone.</p></div>
+<div class="full"><small>Trap</small><p>Yahoo's continuous series jumps at each roll. Volume is the front contract only. CVD, open interest and funding have no futures data and say so. Price alerts work on the Crypto page only.</p></div></div></div>
+
+<div class="box"><h3><code>SESS</code>Sessions and key levels (the old details)</h3><div class="mod">
+<div><small>What it shows</small><p>Today's session (it opened 18:00 New York the evening before): open, VWAP, high and low, the 09:30 gap; a ladder of every level above and below the last price with its distance; the Asia, London and New York parts; what the last ~18 sessions did after the initial balance; recent sessions.</p></div>
+<div><small>How it helps</small><p>Levels are where to put stops and targets, and where to expect a reaction. Above VWAP and the overnight high = buyers in control; below VWAP and the overnight low = sellers. The initial-balance counts tell you how often a session broke one side only.</p></div>
+<div class="full"><small>Trap</small><p>Counts from 18 sessions are a small sample, not odds. Settle≈ is the last 5-minute close, not CME's settlement. The value area is approximate (built from 5-minute bars).</p></div></div></div>
+
+<div class="box"><h3><code>POS</code>Who holds what (CFTC Commitments of Traders)</h3><div class="mod">
+<div><small>What it shows</small><p>Every Tuesday's positions by group: dealers, asset managers, leveraged funds (indices, currencies, bonds, crypto) or producers, swap dealers, managed money (metals, energy). Net, weekly change, share of open interest, 3 years of the speculators' net position, and the COT index (0 = most short in 3 years, 100 = most long).</p></div>
+<div><small>How it helps</small><p>Context for swing trades: when speculators are at a 3-year extreme, a lot of the move may already be in, and a reversal can be violent. Rising open interest with price = new money behind the move.</p></div>
+<div class="full"><small>Trap</small><p>It is three days old when published (Friday 15:30 New York). Extremes can last months. The desk has not tested COT signals. Nikkei's report has stopped updating.</p></div></div></div>
+
+<div class="box"><h3><code>TERM</code>Contract curve</h3><div class="mod">
+<div><small>What it shows</small><p>The next months' prices, each month's gap to the first, the annualised gap, the curve's shape (contango = later months higher, backwardation = lower), and for ES, NQ, YM and RTY the quarterly roll and expiry dates.</p></div>
+<div><small>How it helps</small><p>Oil and gas in backwardation = tight supply today; deep contango = plenty of supply. Around the roll date, trade the month with the volume and expect the =F series to jump.</p></div>
+<div class="full"><small>Trap</small><p>Expiry dates on the axis are approximate (third Friday). For indices and currencies the gap is mostly interest rates, not a forecast.</p></div></div></div>
+
+<div class="box"><h3><code>VOL</code>Volatility</h3><div class="mod">
+<div><small>What it shows</small><p>The Cboe volatility indices: VIX (9 days to 6 months), VVIX, SKEW, VXN (Nasdaq), OVX (oil), GVZ (gold); VIX/VIX3M over a year; the expected 1-day move of your market from its implied vol; realised vol vs implied.</p></div>
+<div><small>How it helps</small><p>Sizing and expectations. Expected move = price × implied vol ÷ √252: about two days in three stay inside it. If your target is beyond two expected moves, it is unlikely today. VIX/VIX3M above 1 = stress: wider stops, smaller size.</p></div>
+<div class="full"><small>Trap</small><p>It is a size, not a direction. Indices without their own vol index (YM, RTY, others) show only realised vol.</p></div></div></div>
+
+<div class="box"><h3><code>CAL</code>Calendar</h3><div class="mod">
+<div><small>What it shows</small><p>US macro events from the desk's calendar, the index roll and expiry, WTI crude's last trading day, and the CFTC release every Friday.</p></div>
+<div><small>How it helps</small><p>Do not get caught holding size into CPI, the Fed or payrolls. On roll and expiry days volume moves between months.</p></div>
+<div class="full"><small>Trap</small><p>Roll and crude dates are computed from CME rules without holidays: check CME's calendar before acting on them.</p></div></div></div>
+
+<div class="box"><h3><code>MEM</code>Similar past sessions</h3><div class="mod">
+<div><small>What it shows</small><p>The 20 past daily sessions (10 years) most like the last one by 1- and 7-session change, 30-session volatility and distance from the 50-session average, and what came next, vs all sessions.</p></div>
+<div><small>How it helps</small><p>A sanity check: has a day like this usually led to more of the same or a snap back? Big gaps from the "all sessions" row are worth a look.</p></div>
+<div class="full"><small>Trap</small><p>20 sessions is a tiny sample; the differences are usually noise. Not a forecast.</p></div></div></div>
+
+<div class="box"><h3><code>REGIME</code>Market regime</h3><div class="mod">
+<div><small>What it shows</small><p>Each daily session labelled trend up, trend down or range (vs a rising or falling 50-session average), and high, normal or low volatility (30-session realised vol in its past year).</p></div>
+<div><small>How it helps</small><p>Choose the tool: trend tools (EMA pullbacks, breakouts) in trends; mean reversion (VWAP, value area, RSI bounces) in ranges. High vol = smaller size.</p></div>
+<div class="full"><small>Trap</small><p>Labels lag by design (3 sessions to switch). No futures strategy was tested by regime.</p></div></div></div>
+
+<div class="box"><h3><code>ORACLE</code>Range baseline</h3><div class="mod">
+<div><small>What it shows</small><p>A random-walk range for the next 1 and 7 sessions (68% and 90% bands from 30-session vol), how often past closes landed inside, a fan chart, and how often the market went up, flat or down in the past 2 years.</p></div>
+<div><small>How it helps</small><p>Realistic targets and stops: a target outside the 90% band in a day is a long shot; a stop inside the 68% band gets hit by noise.</p></div>
+<div class="full"><small>Trap</small><p>No drift is assumed: it says nothing about direction.</p></div></div></div>
+
+<div class="box"><h3><code>LAB</code>Research lab</h3><div class="mod">
+<div><small>What it shows</small><p>Every futures, index and gold idea the desk registered and tested, by family: how many trials, how many tested, how many looked promising. Click a family with promising results to list them.</p></div>
+<div><small>How it helps</small><p>Before you trust a setup, see if the desk already tested it. Most intraday ideas lost after costs.</p></div>
+<div class="full"><small>Trap</small><p>Promising is not proven: it earns a demo forward test, never real money without your yes.</p></div></div></div>
+
+
+<h2 id="levels">Levels on the chart (Show → Levels)</h2>
+<table><tr><th>Line</th><th>What it is</th><th>How traders use it</th></tr>
+<tr><td>PDH / PDL</td><td>Prior session high and low (18:00 to 17:00 New York)</td><td>Breakout or rejection points; liquidity (stops) often sits just beyond them</td></tr>
+<tr><td>PD settle≈</td><td>Prior session's last price</td><td>Above it the day is "up"; markets often test it</td></tr>
+<tr><td>pPOC, pVAH, pVAL</td><td>Prior session's busiest price and the range holding 70% of its volume (approximate)</td><td>Open inside the value area = likely rotation inside it; acceptance outside = trend day risk</td></tr>
+<tr><td>ONH / ONL</td><td>Tonight's high and low before 09:30 (Asia + London)</td><td>A break after 09:30 shows which side New York takes</td></tr>
+<tr><td>OR30 H / L</td><td>09:30-10:00 New York range</td><td>Opening-range breakout and failure setups (the desk's ORB tests did not pass)</td></tr>
+<tr><td>IB H / L</td><td>09:30-10:30 range, drawn once complete</td><td>Breaking one side only often means a directional day; see SESS for the counts</td></tr>
+<tr><td>VWAP (indicator)</td><td>Volume-weighted price since 18:00</td><td>Fair price of the session: longs above, shorts below; a reclaim or rejection is a common trigger</td></tr>
+</table>
+<p class="muted">The 16 chart indicators work as on the Crypto page: see <a href="/crypto/guide#chart">the crypto guide's indicator table</a>.</p>
+
+<h2 id="long">Confirmations when price is going up (for a long)</h2>
+<p class="muted">Tick what you see. More boxes = cleaner trade; few boxes = skip or go smaller. These are common-practice filters, not tested edges.</p>
+<div class="box"><ul class="check">
+<li><b>Regime</b>: REGIME trend up, or a range with price near its bottom.</li>
+<li><b>Fair price</b>: above session VWAP, or just reclaimed it and held a few bars.</li>
+<li><b>Levels</b>: above the overnight high, or holding above PDH / pVAH after breaking it (a close above, not just a wick).</li>
+<li><b>Initial balance</b>: after 10:30, a break of IB high that holds.</li>
+<li><b>Market agrees</b>: MKT shows the other indices up too (ES, NQ, RTY together); for gold, the dollar (6E up) helps.</li>
+<li><b>Fear easing</b>: VIX falling, VIX/VIX3M under 0.95.</li>
+<li><b>Momentum</b>: RSI above 50 without a bearish divergence; EMA 20 above EMA 50.</li>
+<li><b>Room</b>: the next level above is at least 1.5 times your stop away.</li>
+<li><b>Calendar clear</b>: no CPI, Fed or payrolls in the next hour or two.</li>
+<li><b>Stop fits</b>: stop beyond a level and wider than the noise (about half the median IB range for a day trade).</li>
+</ul></div>
+
+<h2 id="short">Confirmations when price is going down (for a short)</h2>
+<div class="box"><ul class="check">
+<li><b>Regime</b>: REGIME trend down, or a range with price near its top.</li>
+<li><b>Fair price</b>: below VWAP, or rejected from it.</li>
+<li><b>Levels</b>: below the overnight low, or failing back under PDL / pVAL.</li>
+<li><b>Initial balance</b>: a break of IB low that holds.</li>
+<li><b>Market agrees</b>: other indices down; VIX rising; bonds (ZN) and gold up = risk-off.</li>
+<li><b>Momentum</b>: RSI under 50 without a bullish divergence; EMA 20 under EMA 50.</li>
+<li><b>Crowding</b>: POS speculators very long (COT index near 100) adds fuel for a drop on swing trades.</li>
+<li><b>Room, calendar and stop</b>: as for a long.</li>
+</ul></div>
+
+<h2 id="traps">Warning signs: the move may be weak or a trap</h2>
+<div class="box bad"><ul>
+<li>A poke above PDH or the overnight high that closes back inside: a sweep of stops, often followed by a move the other way (the desk tested this "Judas" idea; it did not pass, so do not rely on the reversal either).</li>
+<li>Price far from VWAP (more than one expected move) late in the day: chasing is expensive.</li>
+<li>Breakout on falling volume, or only one index breaking while the others stall.</li>
+<li>VIX/VIX3M above 1: stress; levels break easily and spreads widen.</li>
+<li>Minutes before a big number on CAL.</li>
+<li>Roll week: the =F chart can show a jump that is not a real move.</li>
+<li>Yahoo's last price is old (MKT "last price" column): the page is behind the market.</li>
+</ul></div>
+
+<h2 id="risk">Stop and size: where the page helps most</h2>
+<div class="box"><ol>
+<li>Put the stop beyond a level (PDL, ONL, IB low, VWAP), not at a round number.</li>
+<li>Check the stop against noise: wider than half today's expected move (VOL), and not inside the 1-session 68% band if you hold all day (ORACLE).</li>
+<li>Money at risk = stop distance in points × the contract's dollars per point × contracts. Keep it to 1% of the account or less.</li>
+<li>Pick the contract size that fits: the micros are one tenth of the minis.</li>
+</ol>
+<table><tr><th>Market</th><th>Dollars per 1 point</th><th>Micro</th></tr>
+<tr><td>ES (S&amp;P 500)</td><td>$50</td><td>MES $5</td></tr><tr><td>NQ (Nasdaq-100)</td><td>$20</td><td>MNQ $2</td></tr><tr><td>YM (Dow)</td><td>$5</td><td>MYM $0.50</td></tr><tr><td>RTY (Russell 2000)</td><td>$50</td><td>M2K $5</td></tr>
+<tr><td>GC (gold, 100 oz)</td><td>$100 per $1</td><td>MGC $10</td></tr><tr><td>SI (silver, 5,000 oz)</td><td>$5,000 per $1</td><td>SIL (1,000 oz) $1,000</td></tr><tr><td>CL (crude, 1,000 barrels)</td><td>$1,000 per $1</td><td>MCL $100</td></tr><tr><td>NG (gas, 10,000 MMBtu)</td><td>$10,000 per $1</td><td></td></tr>
+<tr><td>6E (euro, €125,000)</td><td>$12.50 per 0.0001</td><td>M6E $1.25</td></tr><tr><td>ZN (10-year note, $100,000)</td><td>$1,000 per point</td><td></td></tr><tr><td>BTC (5 bitcoin)</td><td>$5 per $1</td><td>MBT $0.10</td></tr>
+</table>
+<p class="muted">From CME's standard contract sizes; check the exchange's or your broker's specification before trading. The desk's own demo trades index and gold CFDs (US500.c, USTEC.c, DJ30.c, XAUUSD), whose size per lot is different.</p></div>
+
+<h2 id="missing">What is not here, and why</h2>
+<div class="box"><p>The Crypto page's <b>FLOW</b> (footprint and tape), <b>LIQ</b> (book heatmap), <b>WHALE</b> (big prints), options chain and <b>ALPHA</b> need CME's order book and every trade, which are paid feeds (CME market data through a broker or a vendor). Futures have no funding rate or liquidation stream, and one exchange, so DERIV and XVEN have no twin. Rather than fake them, the page leaves them out.</p></div>
+
+<h2 id="evidence">What the desk has tested (after costs)</h2>
+<div class="box"><ul>
+<li><b>Did not pass</b>: TJR-style sweeps and fair-value gaps (on M1 to M15, US500 and USTEC), opening-range breakouts, session and zone ideas, the "Judas swing", Fibonacci retracements, the gold scalping robots (every variant lost), intraday momentum, Supertrend.</li>
+<li><b>Looked promising</b> (daily, long only, since 2000 on the real indices and gold with the CFD's spread and swap): Connors' RSI(2), IBS (buy a close near the day's low), Double 7s, turn of the month on gold. RSI(2) is being forward-tested on the MT5 demo since 30 November 2026.</li>
+<li>Nothing has been approved for real money: that is always your call.</li>
+</ul><p class="muted">Details: the LAB module, and the Terminal's Work tab.</p></div>
+</main>
+</body>
+</html>

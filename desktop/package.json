@@ -1,0 +1,22 @@
+{
+  "name": "trading-desk",
+  "productName": "Desk Terminal",
+  "version": "0.2.0",
+  "description": "Desk Terminal: every bot and agent of the paper trading desk. Paper and demo only.",
+  "author": "Trading Desk",
+  "private": true,
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "45.3.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.tradingdesk",
+    "productName": "Desk Terminal",
+    "files": ["main.js", "icon.png"],
+    "extraResources": [{ "from": "engine", "to": "engine" }],
+    "win": { "target": "nsis", "icon": "icon.png" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Desk Terminal" }
+  }
+}

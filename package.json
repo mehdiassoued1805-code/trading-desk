@@ -1,0 +1,12 @@
+{
+  "name": "trading-desk",
+  "private": true,
+  "license": "MIT",
+  "description": "Paper and demo trading desk: agents, bots, evidence. Never real money.",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.9.0"
+  }
+}

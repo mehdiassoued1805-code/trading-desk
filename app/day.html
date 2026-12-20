@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start my day · TJR training</title>
+<style>
+/* The first page of the day: TJR's checklist from tjr-guide.html, ticked by hand, saved on this PC per New York day. */
+:root { --bg: #07101f; --fg: #eaf3f7; --muted: #9fc6cf; --accent: #46e1e1; --up: #5aebaa; --down: #ff8a7e; --warn: #f2c56b; --line: rgba(160,220,235,.16); color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 Inter, system-ui, sans-serif; }
+.page { max-width: 1060px; margin: 0 auto; padding: 22px 16px 80px; display: grid; gap: 22px; }
+a { color: var(--accent); }
+h1 { margin: 0; font: 600 28px/1.2 Inter, sans-serif; }
+h2 { margin: 0 0 8px; font: 600 18px/1.3 Inter, sans-serif; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+select, button { font: inherit; color: var(--fg); background: rgba(10,30,48,.8); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); }
+.bar { height: 10px; border-radius: 99px; background: rgba(160,220,235,.12); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--up); transition: width .3s; }
+section { background: rgba(10,30,48,.55); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+td.c { width: 34px; } td.c input { width: 20px; height: 20px; accent-color: var(--up); cursor: pointer; }
+td.w { color: var(--muted); font-size: 13px; width: 190px; }
+td.g { width: 130px; text-align: right; }
+tr.done td:nth-child(2) { color: var(--muted); text-decoration: line-through; }
+tr.done .go { opacity: .45; }
+.go { display: inline-block; padding: 5px 12px; border-radius: 10px; border: 1px solid var(--accent); text-decoration: none; white-space: nowrap; font-size: 13px; }
+.go:hover { background: rgba(70,225,225,.12); }
+.why { display: block; color: var(--muted); font-size: 13px; }
+.news { color: var(--warn); font-size: 13px; display: block; }
+.note { color: var(--muted); font-size: 13px; }
+.ok { color: var(--up); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>Start my day · TJR training</h1>
+      <p class="sub" id="date"></p>
+    </div>
+    <div class="ctl">
+      <label>Market <select id="sym">
+        <option value="ES=F">ES=F · S&amp;P 500 futures</option><option value="NQ=F">NQ=F · Nasdaq futures</option>
+        <option value="xyz:SP500">xyz:SP500 · Hyperliquid</option><option value="xyz:XYZ100">xyz:XYZ100 · Hyperliquid</option>
+      </select></label>
+      <button type="button" id="reset">Untick all</button>
+      <a href="./#practice">My Practice →</a>
+    </div>
+  </div>
+  <section id="now"></section>
+  <div><div class="bar"><i id="fill" style="width:0"></i></div><p class="note" id="count"></p></div>
+  <div id="lists"></div>
+  <p class="note">The steps are TJR's model as written in <a href="tjr-guide.html">the TJR guide</a>. Ticks are saved in this browser, one list per New York day. The desk's tests found no edge in this model as a fixed rule: practise it to learn reading a chart. Paper only; nothing here places an order.</p>
+</div>
+<script src="sitenav.js"></script>
+<script src="sessionclock.js"></script>
+<script>
+(function () {
+  const chart = (tf) => () => `./#practice?symbol=${encodeURIComponent(sym())}&tf=${tf}`;
+  const FF = "https://www.forexfactory.com/calendar";
+  // [id, what to check, where, button text, link]
+  const LISTS = [
+    ["Before the open", [
+      ["journal", "Read yesterday's trades and the warnings I ignored. One thing to do better today.", "My Practice · My trades and journal", "Open journal", chart("5m")],
+      ["news", "Big US news today? CPI, jobs report, Fed. No entries 15 minutes either side.", "Economic calendar", "Calendar", () => FF],
+      ["bias", "Daily bias: is the 4-hour chart making higher highs (longs only) or lower lows (shorts only)?", "4-hour chart", "Open 4h", chart("4h")],
+      ["pd", "Previous day's high and low (PDH, PDL) marked.", "1-hour chart · Key levels chip", "Open 1h", chart("1h")],
+      ["sessions", "Asia (20:00-24:00 NY) and London (02:00-05:00 NY) highs and lows marked.", "15-minute chart", "Open 15m", chart("15m")],
+      ["swings", "Untouched 1-hour and 4-hour swing highs and lows drawn as lines. Levels already taken don't count.", "1-hour and 4-hour charts", "Open 1h", chart("1h")],
+      ["va", "Value area noted: yesterday's VAH, POC and VAL. Where is price against them?", "5-minute chart · Value area chip", "Open 5m", chart("5m")],
+      ["rules", "Today's rules set: risk 0.5-1% a trade, at most 2 trades, stop after 2 losses.", "My Practice · My trade", "Open ticket", chart("5m")],
+      ["guide", "Re-read the four steps: key levels, sweep, change in order flow, continuation entry.", "TJR guide", "Read guide", () => "tjr-guide.html"],
+    ]],
+    ["At the open (09:30-11:30 New York)", [
+      ["open", "The market has opened and I am inside my time window (09:30-11:30 NY).", "Clock", "Open 5m", chart("5m")],
+      ["sweep", "A key level was swept: a wick through it, a close back on the other side.", "5-minute chart", "Open 5m", chart("5m")],
+      ["flow", "Change in order flow the other way: inverse FVG, break of structure, or a close past the 79% Fibonacci.", "1 to 5-minute chart", "Open 1m", chart("1m")],
+      ["zone", "Price pulled back into an FVG, the 50% level, an order block or a breaker block.", "1 to 5-minute chart", "Open 1m", chart("1m")],
+      ["push", "A candle closed back out of that zone my way.", "1 to 5-minute chart", "Open 1m", chart("1m")],
+      ["stop", "Stop beyond the sweep, target at the next key level, at least 2R.", "My Practice · My trade", "Open ticket", chart("5m")],
+      ["size", "Size set so the stop loses my fixed risk. No big news in the next 15 minutes.", "My Practice · My trade", "Open ticket", chart("5m")],
+    ]],
+    ["After the session", [
+      ["log", "Every trade is in the journal, with what I saw and what I ignored.", "My Practice · journal", "Open journal", chart("5m")],
+      ["replay", "Rehearse one more sweep on past bars (Practise on past bars, step bar by bar).", "My Practice · replay", "Open 5m", chart("5m")],
+    ]],
+  ];
+  const $ = id => document.getElementById(id);
+  const nyDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+  const key = () => "td.day." + nyDay();
+  const read = () => { try { return new Set(JSON.parse(localStorage.getItem(key()) || "[]")); } catch { return new Set(); } };
+  const sym = () => $("sym").value;
+  $("sym").value = localStorage.getItem("td.day.sym") || "ES=F";
+  $("sym").onchange = () => { localStorage.setItem("td.day.sym", sym()); render(); };
+  $("reset").onclick = () => { localStorage.removeItem(key()); render(); };
+  let news = null;
+
+  const { here, both } = TDSessionClock; // New York times also in this computer's own time
+
+  function render() {
+    const done = read(), all = LISTS.flatMap(([, rows]) => rows);
+    $("date").textContent = `${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · New York day ${nyDay()}`;
+    $("lists").replaceChildren(...LISTS.map(([title, rows]) => {
+      const sec = document.createElement("section"), t = document.createElement("table");
+      sec.innerHTML = `<h2></h2>`; sec.firstChild.textContent = `${both(title)} · ${rows.filter(r => done.has(r[0])).length}/${rows.length}`;
+      t.innerHTML = "<tr><th></th><th>Check</th><th>Where</th><th></th></tr>";
+      for (const [id, what, where, btn, link] of rows) {
+        const tr = t.insertRow(); tr.className = done.has(id) ? "done" : "";
+        tr.innerHTML = `<td class="c"><input type="checkbox"></td><td></td><td class="w"></td><td class="g"><a class="go"></a></td>`;
+        const box = tr.querySelector("input"); box.checked = done.has(id); box.setAttribute("aria-label", what);
+        box.onchange = () => { const d = read(); box.checked ? d.add(id) : d.delete(id); localStorage.setItem(key(), JSON.stringify([...d])); render(); };
+        tr.cells[1].textContent = both(what);
+        if (id === "news" && news) { const s = document.createElement("span"); s.className = "news"; s.textContent = news; tr.cells[1].append(s); }
+        tr.cells[2].textContent = where;
+        const a = tr.querySelector("a"); a.href = link(); a.textContent = btn + " →";
+        if (link() === FF) { a.target = "_blank"; a.rel = "noopener"; }
+      }
+      sec.append(t); return sec;
+    }));
+    const n = all.filter(r => done.has(r[0])).length;
+    $("fill").style.width = `${(100 * n) / all.length}%`;
+    $("count").innerHTML = n === all.length ? `<span class="ok">All ${n} checks done. Good session.</span>` : `${n} of ${all.length} checks done today.`;
+  }
+  render(); TDSessionClock.mount($("now"));
+  // Inside the Desk Terminal, a link to My Practice or the guide switches to that tab instead of loading inside this one.
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a"), T = window.top !== window && window.top.deskTerminal;
+    if (!a || !T?.open) return;
+    const h = a.getAttribute("href"), id = h.startsWith("./#practice") ? "practice" : h === "tjr-guide.html" ? "tjr" : null;
+    if (id) { e.preventDefault(); T.open(id, id === "practice" ? "/app/" + h.slice(2) : null); }
+  });
+  // The desk's Forex Factory copy (high-impact US events in the next 6 hours), when the local desk is running.
+  fetch("../terminal.json", { cache: "no-store" }).then(r => (r.ok ? r.json() : null)).then(j => {
+    const ev = (j?.ff || []).filter(e => e.country === "USD" && e.impact === "High" && e.ts > Date.now() / 1000);
+    news = ev.length ? "Desk calendar: " + ev.map(e => `${new Date(e.ts * 1000).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })} NY ${e.title}`).join(" · ").replace(/(\d{2}:\d{2}) NY/g, (_, t) => `${t} NY = ${here(t)} your time`)
+      : j ? "Desk calendar: no high-impact US event in the next 6 hours." : null;
+    render();
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>
